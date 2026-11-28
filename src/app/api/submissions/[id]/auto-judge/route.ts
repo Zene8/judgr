@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { usesAiJudging } from "@/lib/automatic-review";
+import { recordReviewFailure, usesAiJudging } from "@/lib/automatic-review";
 import { evaluateSubmissionWithInterview } from "@/lib/ai";
 import { canOrganizeEvent, getCurrentRole, toPublicSubmission } from "@/lib/security";
 import {
@@ -49,10 +49,11 @@ export async function POST(
   const aiEvaluation = await evaluateSubmissionWithInterview(existing, config);
 
   if (!aiEvaluation) {
+    await recordReviewFailure(id);
     return NextResponse.json({ error: "AI judging is temporarily unavailable. Try again later." }, { status: 503 });
   }
-  const updated = await updateSubmission(id, (current) => (
-    current.interview.status === "completed" && existing.interview.status !== "completed"
+  const updated = await updateSubmission(id, (current, latestConfig) => (
+    !usesAiJudging(latestConfig) || latestConfig.judgingMode !== config.judgingMode || current.interview.status === "completed" && existing.interview.status !== "completed"
       ? current : ({
     ...current,
     interview: {

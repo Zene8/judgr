@@ -85,7 +85,7 @@ function CandidateContent({ eventId }: { eventId: string }) {
         <div className="mt-6 grid gap-3 border-t border-[#e5e5e5] pt-6 sm:grid-cols-2">
           {[
             ["01 Details", "Submit project info, links & write-up"],
-            ["02 AI Review", hackathon.aiCapabilities.qaInterview && hackathon.judgingMode !== "human_only" ? "Answer tailored questions by voice" : "Track your submission"],
+            [hackathon.aiCapabilities.qaInterview && hackathon.judgingMode !== "human_only" ? "02 Project Q&A" : "02 Submission status", hackathon.aiCapabilities.qaInterview && hackathon.judgingMode !== "human_only" ? "Answer questions about your project" : "Track your submission"],
           ].map(([title, desc]) => (
             <div
               key={title}
@@ -100,6 +100,10 @@ function CandidateContent({ eventId }: { eventId: string }) {
         </div>
       </section>
 
+      {hackathon.demoSessionInstructions && <section className="rounded-md border p-4">
+        <h2 className="font-semibold">Live demo and Q&amp;A</h2>
+        <p className="whitespace-pre-wrap text-sm">{hackathon.demoSessionInstructions}</p>
+      </section>}
       <section className="space-y-4">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
           Active Submissions ({submissions.length})
@@ -124,7 +128,11 @@ function CandidateContent({ eventId }: { eventId: string }) {
                   <div className="text-xs text-[#525252]">{sub.teamName}</div>
                 </div>
                 <span className="rounded-md bg-[#fff4ed] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#ff5400]">
-                  {sub.interview.status === "completed" ? "Done" : "Continue"}
+                  {hackathon.winnersAnnounced ? "View results" :
+                    hackathon.stage === "completed" ? "Judging closed" :
+                    hackathon.judgingMode === "human_only" || !hackathon.aiCapabilities.qaInterview ? "Submitted" :
+                    sub.interview.status === "completed" ? "Q&A complete" :
+                    "Open Q&A"}
                 </span>
               </Link>
             ))}

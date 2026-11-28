@@ -1,6 +1,6 @@
 // Shared by the browser and the server, so no Node imports here.
 
-export type UploadKind = "code" | "video" | "presentation" | "photo";
+export type UploadKind = "code" | "video" | "presentation" | "photo" | "panelAudio";
 
 // Vercel rejects request bodies over 4.5 MB, so files are sent in pieces.
 export const UPLOAD_CHUNK_BYTES = 3 * 1024 * 1024;
@@ -12,6 +12,7 @@ export const UPLOAD_RULES: Record<
   UploadKind,
   { label: string; maxBytes: number; types: Record<string, string> }
 > = {
+  panelAudio: { label: "Presentation audio", maxBytes: 32 * MB, types: { webm: "audio/webm", mp4: "audio/mp4" } },
   code: {
     label: "Code archive",
     maxBytes: 50 * MB,

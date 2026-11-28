@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { canManageSubmission, getSessionUser } from "@/lib/security";
-import { getSubmissionById } from "@/lib/store";
+import { getHackathonById, getSubmissionById } from "@/lib/store";
 import { UPLOAD_CHUNK_BYTES, fileExtension } from "@/lib/upload-rules";
 import {
   getUpload,
@@ -77,7 +77,20 @@ export async function PUT(request: Request, context: Context) {
 
 async function canView(upload: UploadMeta): Promise<boolean> {
   if (!upload.submissionId) return (await getSessionUser())?.id === upload.ownerId;
+  if (upload.submissionId.startsWith("event:")) {
+    const event = await getHackathonById(upload.submissionId.slice(6));
+    const ref = `/api/uploads/${upload.id}`;
+    return !!event && (event.briefUrl === ref || (event.challenges ?? []).some((c) => c.briefUrl === ref));
+  }
   const submission = await getSubmissionById(upload.submissionId);
+  if (upload.kind === "panelAudio") {
+    const user = await getSessionUser();
+    const event = submission && await getHackathonById(submission.hackathonId);
+    return !!user && !!submission && !submission.recusedIds?.includes(user.id) &&
+      !!submission.demoRecordings?.some((item) => item.id === upload.id) &&
+      (upload.ownerId === user.id || !!event?.organizerIds?.includes(user.id) ||
+        !!submission.organizerJudgeIds?.includes(user.id) || submission.humanScores.some((score) => score.organizerJudgeId === user.id));
+  }
   return !!submission && (submission.publicDisplay === true || (await canManageSubmission(submission)));
 }
 
@@ -123,7 +136,7 @@ export async function GET(request: Request, context: Context) {
     },
   });
 
-  const inline = /^(image|video)\//.test(upload.mime) || upload.mime === "application/pdf";
+  const inline = /^(image|audio|video)\//.test(upload.mime) || upload.mime === "application/pdf";
   const filename = encodeURIComponent(upload.name).replace(/'/g, "%27");
   const headers: Record<string, string> = {
     "Content-Type": upload.mime,

@@ -118,8 +118,9 @@ export function toPublicSubmission(
   sub: Submission,
   role: UserRole = "public"
 ): PublicSubmission {
-  const { contactEmail, teamRoster, ownerId, liveUrl, livePitch, organizerJudgeIds, humanScores, winnerAward, ...rest } =
+  const { contactEmail, teamRoster, ownerId, demoRecordings, recusedIds, panelDecision, liveUrl, livePitch, organizerJudgeIds, humanScores, winnerAward, ...rest } =
     sub as Submission & { liveUrl?: unknown; livePitch?: unknown; winnerAward?: unknown };
+  void demoRecordings; // Private recordings use their own panel access checks.
   void ownerId;
   void liveUrl;
   void livePitch;
@@ -132,7 +133,7 @@ export function toPublicSubmission(
   if (role === "organizer") {
     return {
       ...rest,
-      organizerJudgeIds,
+      recusedIds, panelDecision, organizerJudgeIds,
       humanScores,
       contactEmailMasked: maskEmail(contactEmail),
       teamRosterPublic,

@@ -8,6 +8,7 @@ export type HackathonStage =
 
 export type JudgingMode =
   | "ai_only"
+  | "ai_summary"
   | "ai_co_judge"
   | "ai_plus_human"
   | "ai_prefilter"
@@ -77,6 +78,7 @@ export interface Challenge {
   name: string;
   description: string;
   prize: string;
+  briefUrl?: string;
   aiJudgingEnabled?: boolean; // default true; false = human-only judging for this challenge
   criteria: JudgingCriterion[]; // empty = ranked by overall score; otherwise weights sum to 100
 }
@@ -87,13 +89,16 @@ export interface HackathonConfig {
   tagline: string;
   description: string;
   prizesSummary: string;
+  briefUrl?: string;
   rulesSummary: string;
   stage: HackathonStage;
   completedAt?: string | null;
+  demoSessionInstructions?: string;
   endsAt?: string | null;
   judgingMode: JudgingMode;
   requiredJudgesPerProject: number;
   aiWeightPercent: number; // 0-100 (used when judgingMode === "ai_plus_human")
+  shortlist?: { filteredIds: string[]; cutoff: number | null; percent: number };
   aiFilterBottomPercent?: number; // 0-95 (used when judgingMode === "ai_prefilter")
   globalAiPrompt: string;
   winnersAnnounced: boolean;
@@ -128,7 +133,7 @@ export interface CriterionEvaluation {
 }
 
 export interface AiEvaluation {
-  overallScore: number; // 0-100
+  overallScore: number | null; // null for a summary-only review
   summary: string;
   codeSummary?: string;
   strengths?: string[];
@@ -160,7 +165,15 @@ export interface TeamMemberInfo {
   email?: string; // Redacted in public DTOs
 }
 
+export interface DemoRecording {
+  id: string;
+  recordedBy: string;
+  consentAt: string;
+  transcript: string | null;
+}
+
 export interface Submission {
+  demoRecordings?: DemoRecording[];
   id: string;
   ownerId?: string;
   publicDisplay?: boolean;
@@ -185,11 +198,14 @@ export interface Submission {
   dataConsentAccepted: boolean;
   consentTimestamp: string;
   interview: {
+    reviewFailedAt?: string;
     status: "pending" | "questions_ready" | "completed";
     questions: InterviewQuestion[];
     aiEvaluation: AiEvaluation | null;
   };
   humanScores: JudgeScore[];
+  recusedIds?: string[];
+  panelDecision?: { note: string; ballotIds: string[] };
   organizerJudgeIds?: string[];
   finalBlendedScore: number | null;
   createdAt: string;

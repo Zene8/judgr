@@ -161,7 +161,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid passcode" }, { status: 401 });
     }
     const sessionUser: SessionUser = {
-      id: `pass-${role}`,
+      id: role === "judge" ? `pass-judge-${crypto.randomUUID()}` : `pass-${role}`,
       name: role === "organizer" ? "Organizer" : "Judge",
       email: `${role}@judgr.local`,
       role,

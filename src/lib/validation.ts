@@ -19,12 +19,15 @@ export const hackathonUpdateSchema = z.object({
   title: z.string().trim().min(2).max(120),
   tagline: z.string().trim().min(2).max(200),
   description: z.string().trim().min(10).max(4000),
+  briefUrl: z.string().refine((v) => !v || !!uploadIdFromRef(v)).optional(),
   prizesSummary: z.string().trim().max(1000).default(""),
   rulesSummary: z.string().trim().max(2000).default(""),
   stage: z.enum(["submissions", "ai_interview", "judging", "completed"]),
+  demoSessionInstructions: z.string().trim().max(2000).optional(),
   endsAt: z.iso.datetime().nullable().optional(),
   judgingMode: z.enum([
     "ai_only",
+    "ai_summary",
     "ai_co_judge",
     "ai_plus_human",
     "ai_prefilter",
@@ -91,6 +94,7 @@ export const hackathonUpdateSchema = z.object({
         id: z.string().trim().min(1).max(60),
         name: z.string().trim().min(1, "Every challenge needs a name").max(80),
         description: z.string().trim().max(1000).default(""),
+        briefUrl: z.string().refine((v) => !v || !!uploadIdFromRef(v)).optional(),
         prize: z.string().trim().max(200).default(""),
         aiJudgingEnabled: z.boolean().default(true),
         criteria: z
