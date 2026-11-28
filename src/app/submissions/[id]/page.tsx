@@ -24,7 +24,8 @@ function SubmissionDetailContent() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params.id;
-  const fromGallery = useSearchParams().get("view") === "gallery";
+  const view = useSearchParams().get("view");
+  const fromGallery = view === "gallery";
 
   const [hackathon, setHackathon] = useState<SubmissionHackathon | null>(null);
   const [submission, setSubmission] = useState<PublicSubmission | null>(null);
@@ -37,6 +38,7 @@ function SubmissionDetailContent() {
   const [generating, setGenerating] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [voiceStatus, setVoiceStatus] = useState("");
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [listeningId, setListeningId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +62,7 @@ function SubmissionDetailContent() {
       .then((response) => response.json())
       .then((data) => {
         if (!active) return;
-        if (data.canEraseSubmission && data.submission) {
+        if (view !== "manage" && data.canEraseSubmission && data.submission) {
           openingJudging = true;
           const query = new URLSearchParams({ event: data.submission.hackathonId, project: id });
           router.replace(`/judge?${query}`);
@@ -83,7 +85,7 @@ function SubmissionDetailContent() {
       .catch(() => { if (active) setSubmission(null); })
       .finally(() => { if (active && !openingJudging) setLoading(false); });
     return () => { active = false; };
-  }, [fromGallery, id, router]);
+  }, [fromGallery, id, router, view]);
 
   const reviewStatus = submission?.interview.status;
   const [expiredReview, setExpiredReview] = useState<string | null>(null);
@@ -180,6 +182,7 @@ function SubmissionDetailContent() {
   async function speakQuestion(qId: string, text: string) {
     setError(null);
     const requestId = ++currentSpeech.current;
+    setVoiceStatus("Loading question audio");
     setSpeakingId(qId);
     if (audioRef.current) {
       audioRef.current.pause();
@@ -209,6 +212,7 @@ function SubmissionDetailContent() {
           URL.revokeObjectURL(url);
         };
         await audio.play();
+        if (requestId === currentSpeech.current) setVoiceStatus("ElevenLabs voice");
         return;
       }
     } catch {
@@ -225,6 +229,7 @@ function SubmissionDetailContent() {
         stopSpeaking();
         setError("Question audio could not play. Try playing the question again.");
       };
+      setVoiceStatus("Browser voice fallback");
       window.speechSynthesis.speak(utterance);
     } else {
       setSpeakingId(null);
@@ -265,7 +270,7 @@ function SubmissionDetailContent() {
     };
     const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!Rec) {
-      setError("Voice recording requires Chrome or Edge microphone support.");
+      setError("Speech recognition is unavailable in this browser. Type your answer below.");
       return;
     }
     const recognition = new Rec();
@@ -544,7 +549,7 @@ function SubmissionDetailContent() {
               ))}
             </div>
             <span className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[#ff5400]">
-              Speaking Question
+              {voiceStatus}
             </span>
           </div>
         )}
@@ -601,11 +606,12 @@ function SubmissionDetailContent() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {answers[q.id] && (
-                      <p aria-live="polite" className="rounded-md border border-[#27272a] bg-[#09090b] p-3 text-sm text-neutral-200">
-                        {answers[q.id]}
-                      </p>
-                    )}
+                    <label htmlFor={`answer-${q.id}`} className="text-xs text-neutral-300">Your answer</label>
+                    <textarea id={`answer-${q.id}`} rows={3} value={answers[q.id] ?? ""}
+                      placeholder="Record an answer or type here. You can correct the transcript before submitting."
+                      disabled={evaluating || listeningId !== null}
+                      className="w-full rounded-md border border-[#404040] bg-[#09090b] p-3 text-sm text-white"
+                      onChange={(event) => { const answer = event.target.value; setAnswers((prev) => ({ ...prev, [q.id]: answer })); }} />
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -662,7 +668,7 @@ function SubmissionDetailContent() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                  AI Weighted Evaluation
+                  {hackathon?.judgingMode === "ai_summary" ? "Project summary" : "AI Weighted Evaluation"}
                 </h3>
                 {submission.interview.aiEvaluation.modelUsed && (
                   <span className="rounded-md border border-[#27272a] bg-[#121215] px-2 py-0.5 font-mono text-[10px] text-neutral-400">
@@ -671,7 +677,7 @@ function SubmissionDetailContent() {
                 )}
               </div>
               <span className="rounded-md bg-[#ffaa00] px-3 py-1 font-mono text-sm font-bold tabular-nums text-[#0a0a0a]">
-                {submission.interview.aiEvaluation.overallScore} / 100
+                {hackathon?.judgingMode === "ai_summary" ? "Human-scored" : `${submission.interview.aiEvaluation.overallScore} / 100`}
               </span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-neutral-200">

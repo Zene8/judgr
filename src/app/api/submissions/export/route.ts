@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     );
   }
   const submissions = await listSubmissions(config.id);
-  const overallWinnerIds = new Set(getOverallWinners(submissions).map((submission) => submission.id));
+  const overallWinnerIds = new Set(getOverallWinners(submissions, config).map((submission) => submission.id));
   // Uploaded files are stored as site paths; make them clickable in the sheet.
   const origin = new URL(request.url).origin;
   const link = (value: string | null | undefined) =>

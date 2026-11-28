@@ -1,60 +1,39 @@
-# judgr: business pitch
+# Judgr Build Day pitch
 
-Deck, 12 slides (spoken script in the speaker notes): https://claude.ai/artifact/WJzLpvgHdJFwb2vxCkDw2K
+Present slides 1 to 6. Slide 7 is for questions. Open the participant, judge and organizer tabs before starting. Use separate browser profiles for different roles.
 
-Full market workings: [MARKET.md](MARKET.md)
+## The Team At The Last Table
 
-## Slide order (mapped to the judging criteria)
+0:00-0:20 | Imagine twenty teams finish together. The first team gets a conversation. The last team gets a hurried look at a link. The organizer needs the same opportunity for both teams. Show the cost of staffing that panel.
 
-| # | Slide | Criterion |
-|---|---|---|
-| 1–2 | Cover, five ways judging goes wrong | Know the Problem (15%) |
-| 3–4 | Size of the problem, market (TAM / SAM / SOM) | Know the Problem |
-| 5–6 | What judgr does and how, **live demo** | Make It Work (25%) |
-| 7 | Competitors | Beat What Exists (20%) |
-| 8–9 | Pricing, £1.1M ARR year-two target | Realistic Revenue (15%) |
-| 10 | First customers (this hackathon, my network, MLH) and the path to millions | Get Your First Users (15%) |
-| 11 | Beyond hackathons: grants, jobs, school, AI evaluation | Know the Problem / Revenue |
-| 12 | The ask | Pitch It (10%) |
+## Market, competitor revenue and judging cost
 
-Timing for 5 minutes: about 1:30 on slides 1–5, 2:00 on the demo, 1:30 on slides 7–12.
+0:20-0:55 | At a hundred-team hackathon, two judges watching five minutes of demo and three minutes of questions per team puts nearly 27 hours of panel time on the calendar. At an assumed GBP 30 an hour that is GBP 800 of time, including volunteer time. Measure how much is avoidable in the pilot. BlueWeave forecast a $292M broader management market. Growjo estimates Devpost earns $6.7M annually company-wide. Devpost itself reported 1,200+ public hackathons in 2023. Our entry point is the judging workflow.
 
-## 60-second pitch
+[Market forecast](https://www.blueweaveconsulting.com/report/global-hackathon-management-software-market-report) ? [Competitor estimate](https://growjo.com/company/Devpost) ? [Devpost event volume](https://info.devpost.com/blog/devpost-year-in-review-2023)
 
-I've been to ten hackathons, and I've organized and judged at two. Judging is the worst part: everything lands at once, organizers are stressed, standards differ, and industry professionals give up their day to judge.
+## Live Product Demo
 
-This happens at about 9,400 hackathons a year, with 4.1 million participants. A company hackathon costs $15–30K. Judging 500 projects takes 25–42 judge-hours.
+0:55-3:35 | Switch to an event configured for AI Q&A and human scoring. Show a project-specific question. Play the ElevenLabs voice. Interrupt by pressing Record Voice Answer; explain one real design decision. Stop, correct the transcript and submit the interview after completing the other questions. Use explicitly prepared answers for the other questions. Switch to the judge tab. Find that exact answer in the interview and use it to justify a criterion score. Show the organizer's coverage count. If evaluation is pending, use a second, clearly labeled completed example. Never present browser speech as ElevenLabs.
 
-judgr takes a hackathon from submissions to winners in one place. Teams submit. An AI interview questions every team. AI scores every project against the rubric, with reasons, before a judge sits down. The organizer decides how much AI counts and picks the winners.
+## Differentiation
 
-We charge £499–£999 for a community event, £1K–£5K for a company hackathon, and £8K–£30K a year for annual plans. Our year-two target is £1.1M ARR.
+3:35-4:00 | A form and spreadsheet are sensible alternatives. At the last event, how did the panel recover an answer given at one table? Here it travels with the project. Pilot measure: fraction of projects with a complete interview and time to a complete set of ballots. No measured speedup yet.
 
-We start in this room, then the organizers I know, then MLH's 1,500+ events. The same engine then judges grants, job applications, coursework and AI models.
+## Distribution
 
-## Numbers and sources
+4:00-4:23 | Recruit society organizers directly, starting in Durham. Count actual activated team leads and track referrals and repeat events. At 20 new leads per event, one million would require 50,000 events cumulatively before deduplication. Reaching that scale would require networks and self-service onboarding. No network partnership is assumed.
 
-- **Hackathons:** 9,400 events and 4.1M participants projected for 2026 (HackathonRadar). Devpost: 1,200+ public hackathons and 1.4M new users in 2023.
-- **Event cost:** $15–30K for a small company hackathon, up to $80K (vendor guides).
-- **Hackathon TAM / SAM / SOM:**
-  - TAM $292M: hackathon software by 2026 (BlueWeave).
-  - SAM ~$100M: hackathon judging and evaluation in the UK, US and EU. This is our estimate, about a third of the TAM.
-  - SOM £0.6M ARR in year 2: £200K from events plus £375K from company programs.
-- **Judging and evaluation TAM / SAM / SOM:**
-  - TAM $10B+, the sum of four markets:
-    - Grant software: $2.4B (2025).
-    - Applicant tracking: $3.1B (2025).
-    - Rubric-grading AI: $2.1B (2025).
-    - AI model evaluation: $2.36B (2026, growing 27% a year).
-  - SAM £250–750M: recurring judged programs in the UK, US and EU (our estimate).
-  - SOM £1.1M ARR in year 2 and £10M+ by year 5 (targets).
-- **Devpost revenue:** third-party estimates, not reported figures. Growjo puts it at about $6.7M and RocketReach at $6.8M; the full range is $3M–$25M. The slide says "~$7M a year".
-- **Year-two target:** 200 events × £1,000 = £200K; 50 accounts × £8,000 = £400K; 15 × £25,000 = £375K; add-ons at 15% = £150K. Total £1.125M ARR, at a 70–80% gross margin target.
-- **MLH:** 1,500+ events and 150,000+ developers (MLH's own figures). Member events must finish judging during the event and allow generative AI.
+## Pilot Offer
 
-## Q&A prep
+4:23-5:00 | At 100 teams that is GBP 4.99 per team. This is a proposed price. Measure model, audio, hosting and support costs per completed project. Ask one organizer in this room to run Judgr alongside their panel and agree the success measure before the next event. Stop at five minutes.
 
-- **Is there an MLH contract?** It's our target partner. Say "we're going after", not "we have".
-- **Has an event used judgr?** Say what the demo shows. Don't claim past customers.
-- **Can AI be wrong?** Organizers choose AI only, human only, AI co-judge or a weighted blend, and humans make the final call.
-- **Does it run teams' code?** No. It reads the repo, README, live site, media and pitch. Don't claim it tests code.
-- **Hiring:** automated candidate scoring carries legal rules (for example the EU AI Act and UK equality law). Present it as a later market, with humans deciding.
+## Q&A Backup
+
+Use only during the three minutes of questions. ElevenLabs provides text-to-speech via the server; the browser transcribes answers. Project evidence and saved answers inform assessment. If the voice provider is down, the screen labels browser fallback. Judges can choose manual scoring. Pricing, acquisition and scale are hypotheses. Show commit times and distinguish work completed during the build window from earlier or later changes.
+
+For a second competitor benchmark, Growjo estimates HackerEarth at $101M in annual company revenue, including its broader HR technology business. Both competitor figures are third-party estimates. [HackerEarth estimate](https://growjo.com/company/HackerEarth)
+
+## Rehearsal checks
+
+Use a permitted, publicly reachable prototype URL on the submission. Test from a signed-out device and sign in with prepared demo accounts. Verify the live ElevenLabs voice label and audio on the presentation machine. Rehearse microphone permission, interrupting playback, correcting a transcript and finding the answer as the judge. Prepare a short recording of a successful run as a labeled backup. Identify the eligible build-window revision before presenting.

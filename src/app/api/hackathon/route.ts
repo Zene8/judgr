@@ -1,3 +1,6 @@
+import { claimUploads, getUpload } from "@/lib/uploads";
+import { uploadIdFromRef } from "@/lib/upload-rules";
+import { needsPanelDecision, needsHumanPanel, getPrefilterCut } from "@/lib/challenges";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -33,8 +36,8 @@ const selectHackathonSchema = z.object({
 function isSubmissionJudged(sub: Submission, config: HackathonConfig): boolean {
   const hasAi = Boolean(sub.interview.aiEvaluation);
   const hasHumans = sub.humanScores.length >= config.requiredJudgesPerProject;
-  if (config.judgingMode === "ai_only") return hasAi;
-  if (config.judgingMode === "human_only") return hasHumans;
+  if (config.judgingMode === "ai_only") return hasAi && (!needsHumanPanel(sub, config) || hasHumans);
+  if (config.judgingMode === "human_only" || config.judgingMode === "ai_summary") return hasHumans;
   return hasAi && hasHumans;
 }
 
@@ -246,6 +249,31 @@ export async function PUT(request: Request) {
     );
   }
 
+  if (current.shortlist && parsed.data.judgingMode === "ai_prefilter" &&
+      parsed.data.aiFilterBottomPercent !== undefined && parsed.data.aiFilterBottomPercent !== current.aiFilterBottomPercent) {
+    return NextResponse.json({ error: "The shortlist is locked because panel judging has started." }, { status: 409 });
+  }
+  if (parsed.data.winnersAnnounced && !current.winnersAnnounced) {
+    const config = { ...current, ...parsed.data };
+    const entries = (await listAllSubmissions()).filter((entry) => entry.hackathonId === current.id);
+    const { filteredOutIds } = getPrefilterCut(entries, config);
+    if (entries.some((entry) => !filteredOutIds.has(entry.id) && needsPanelDecision(entry))) return NextResponse.json({ error: "Review panel disagreements in the project list before publishing." }, { status: 409 });
+    const pending = entries.filter((entry) => !filteredOutIds.has(entry.id) && !isSubmissionJudged(entry, config));
+    if (!entries.length || pending.length) {
+      return NextResponse.json({ error: entries.length ? `Finish judging ${pending.length} project(s) before announcing winners.` : "No projects to announce yet." }, { status: 409 });
+    }
+  }
+  const refs = [parsed.data.briefUrl, ...parsed.data.challenges.map((c) => c.briefUrl)].filter((v): v is string => !!v);
+  const user = await getSessionUser();
+  for (const ref of new Set(refs)) {
+    const id = uploadIdFromRef(ref)!;
+    const file = await getUpload(id);
+    if (!file || file.kind !== "presentation") return NextResponse.json({ error: "Invalid brief file." }, { status: 400 });
+    if (file.submissionId === `event:${current.id}`) continue;
+    if (!user || file.ownerId !== user.id || file.submissionId) return NextResponse.json({ error: "Invalid brief file." }, { status: 400 });
+    const error = await claimUploads([{ ref, kind: "presentation" }], user.id, `event:${current.id}`);
+    if (error) return NextResponse.json({ error }, { status: 400 });
+  }
   const updated = await updateHackathonConfig({
     ...current,
     ...parsed.data,

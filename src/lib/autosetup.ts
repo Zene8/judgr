@@ -177,7 +177,8 @@ export function normalizeDraft(raw: unknown, base: AutoSetupDraft): AutoSetupDra
       r.judgingMode,
       [
         "ai_only",
-        "ai_co_judge",
+        "ai_summary",
+    "ai_co_judge",
         "ai_plus_human",
         "ai_prefilter",
         "human_only",

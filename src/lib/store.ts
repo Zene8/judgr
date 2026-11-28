@@ -280,6 +280,8 @@ export async function updateHackathonConfig(
     const previous = state.hackathons[idx];
     const updated: HackathonConfig = {
       ...next,
+      shortlist: next.judgingMode === "ai_prefilter" && previous?.aiFilterBottomPercent === next.aiFilterBottomPercent
+        ? previous?.shortlist : undefined,
       organizerIds: previous?.organizerIds ?? next.organizerIds,
       organizerEmails: previous?.organizerEmails ?? next.organizerEmails,
       invites: previous?.invites ?? next.invites,
@@ -448,7 +450,7 @@ export async function createSubmission(sub: Submission): Promise<Submission> {
 
 export async function updateSubmission(
   id: string,
-  updater: (current: Submission, config: HackathonConfig) => Submission
+  updater: (current: Submission, config: HackathonConfig, submissions: Submission[]) => Submission
 ): Promise<Submission | null> {
   return mutateState((state) => {
     const idx = state.submissions.findIndex((s) => s.id === id);
@@ -456,7 +458,7 @@ export async function updateSubmission(
     const sub = state.submissions[idx];
     const config = state.hackathons.find((h) => h.id === sub.hackathonId);
     if (!config) return null;
-    const updated = updater(sub, config);
+    const updated = updater(sub, config, state.submissions);
     if (updated === sub) return sub;
     updated.finalBlendedScore = computeBlendedScore(
       updated,

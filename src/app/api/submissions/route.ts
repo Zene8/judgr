@@ -47,7 +47,7 @@ export async function GET(request: Request) {
     ? await listOrganizerProjects(event)
     : event ? await listSubmissions(event.id) : [];
   const overallWinnerIds = scope === "gallery" && event?.winnersAnnounced
-    ? getOverallWinners(submissions).filter((submission) => submission.publicDisplay === true).map((submission) => submission.id)
+    ? getOverallWinners(submissions, event).filter((submission) => submission.publicDisplay === true).map((submission) => submission.id)
     : [];
   return NextResponse.json({
     overallWinnerIds,
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
       if (scope === "mine") return !!s.ownerId && s.ownerId === user?.id;
       if (scope === "gallery") return s.publicDisplay === true;
       return isOrganizer || role === "judge" || s.publicDisplay === true || (!!s.ownerId && s.ownerId === user?.id);
-    }).map((s) => toPublicSubmission(s, !publicScope && (isOrganizer || role === "judge") ? role : "public")),
+    }).map((s) => ({ ...toPublicSubmission(s, !publicScope && (isOrganizer || role === "judge") ? role : "public"), ...(!publicScope && role === "judge" && user ? { recusedIds: s.recusedIds?.includes(user.id) ? [user.id] : [] } : {}) })),
   });
 }
 
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The organizer must set the hackathon end time before submissions open." }, { status: 503 });
   }
   if (Date.now() >= Date.parse(config.endsAt)) return NextResponse.json({ error: "The hackathon has ended." }, { status: 400 });
-  if (config.stage === "completed") {
+  if (config.stage === "completed" || config.winnersAnnounced) {
     return NextResponse.json(
       { error: "Submissions are closed for this hackathon." },
       { status: 400 }

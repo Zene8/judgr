@@ -1,15 +1,16 @@
+import { needsHumanPanel } from "./challenges";
 import { randomInt } from "node:crypto";
 import type { HackathonConfig, Submission } from "./types";
 
-type AssignmentConfig = Pick<HackathonConfig, "organizerIds" | "judgingMode" | "requiredJudgesPerProject">;
+type AssignmentConfig = Pick<HackathonConfig, "challenges" | "organizerIds" | "judgingMode" | "requiredJudgesPerProject">;
 
 function eligibleOrganizers(submission: Submission, config: AssignmentConfig): string[] {
   const scored = new Set(submission.humanScores.map((score) => score.organizerJudgeId));
-  return [...new Set(config.organizerIds ?? [])].filter((id) => !scored.has(id));
+  return [...new Set(config.organizerIds ?? [])].filter((id) => !scored.has(id) && !submission.recusedIds?.includes(id));
 }
 
 function slots(submission: Submission, config: AssignmentConfig, eligibleCount: number): number {
-  if (config.judgingMode === "ai_only") return 0;
+  if (!needsHumanPanel(submission, config)) return 0;
   return Math.min(eligibleCount, Math.max(0, config.requiredJudgesPerProject - submission.humanScores.length));
 }
 

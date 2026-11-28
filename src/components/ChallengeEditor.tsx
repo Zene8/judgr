@@ -1,5 +1,6 @@
 "use client";
 
+import { BriefUpload } from "@/components/BriefUpload";
 import type { Challenge, JudgingCriterion } from "@/lib/types";
 
 const newId = (prefix: string) =>
@@ -22,10 +23,12 @@ export function isChallengeValid(challenge: Challenge): boolean {
 
 export function ChallengeEditor({
   challenges,
+  eventId,
   onChange,
   inputCls,
 }: {
   challenges: Challenge[];
+  eventId: string;
   onChange: (next: Challenge[]) => void;
   inputCls: string;
 }) {
@@ -93,6 +96,7 @@ export function ChallengeEditor({
               aria-label="Challenge description"
               className={inputCls}
             />
+            <BriefUpload eventId={eventId} value={challenge.briefUrl} onChange={(briefUrl) => update(challenge.id, { briefUrl })} />
             <input
               type="text"
               maxLength={200}

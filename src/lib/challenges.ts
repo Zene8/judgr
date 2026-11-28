@@ -61,12 +61,24 @@ export function aiCriteriaFor(
   ];
 }
 
+/** Human panel for AI-only events reviews only the awards reserved for it. */
+export function needsHumanPanel(sub: Entry, config: Pick<HackathonConfig, "challenges" | "judgingMode">) {
+  return config.judgingMode !== "ai_only" || getEnteredChallenges(sub, config).some((challenge) => !isChallengeAiEnabled(challenge));
+}
+
+export function humanCriteriaFor(sub: Entry, config: HackathonConfig) {
+  if (config.judgingMode !== "ai_only") return allCriteriaFor(sub, config);
+  const manualTracks = getEnteredChallenges(sub, config).filter((challenge) => !isChallengeAiEnabled(challenge));
+  return [...(manualTracks.some((track) => !track.criteria.length) ? config.criteria : []), ...manualTracks.flatMap((track) => track.criteria)];
+}
+
 function blendScores(
   aiScore: number | null,
   humanAvg: number | null,
   aiWeightPercent: number,
   judgingMode: JudgingMode
 ): number | null {
+  if (judgingMode === "ai_summary") return humanAvg === null ? null : round2(humanAvg);
   if (judgingMode === "ai_only") {
     return aiScore !== null ? round2(aiScore) : null;
   }
@@ -112,7 +124,7 @@ export function getPrefilterCut<
   T extends Pick<Submission, "id" | "interview">,
 >(
   submissions: T[],
-  config: Pick<HackathonConfig, "judgingMode" | "aiFilterBottomPercent"> | null
+  config: Pick<HackathonConfig, "judgingMode" | "aiFilterBottomPercent" | "shortlist"> | null
 ): PrefilterResult {
   const percent = Math.max(
     0,
@@ -130,8 +142,15 @@ export function getPrefilterCut<
     };
   }
 
+  if (config.shortlist) {
+    const ids = new Set(config.shortlist.filteredIds);
+    const filteredOutIds = new Set(submissions.filter((entry) => ids.has(entry.id)).map((entry) => entry.id));
+    const unscoredCount = submissions.filter((entry) => entry.interview.aiEvaluation?.overallScore == null).length;
+    return { active: true, percent: config.shortlist.percent, filteredOutIds, cutoffScore: config.shortlist.cutoff,
+      cutCount: filteredOutIds.size, advancingCount: submissions.length - filteredOutIds.size - unscoredCount, unscoredCount };
+  }
   const scored = submissions
-    .filter((s) => s.interview.aiEvaluation !== null)
+    .filter((s) => s.interview.aiEvaluation?.overallScore != null)
     .sort((a, b) => {
       const diff =
         (a.interview.aiEvaluation?.overallScore ?? 0) -
@@ -145,8 +164,9 @@ export function getPrefilterCut<
     maxCut,
     Math.floor((scored.length * percent) / 100)
   );
-  const filteredOut = scored.slice(0, cutCount);
-  const advancing = scored.slice(cutCount);
+  const boundary = scored[cutCount]?.interview.aiEvaluation?.overallScore;
+  const filteredOut = scored.slice(0, cutCount).filter((entry) => entry.interview.aiEvaluation?.overallScore !== boundary);
+  const advancing = scored.slice(filteredOut.length);
 
   return {
     active: true,
@@ -156,8 +176,8 @@ export function getPrefilterCut<
       advancing.length > 0
         ? (advancing[0].interview.aiEvaluation?.overallScore ?? null)
         : null,
-    cutCount,
-    advancingCount: advancing.length + unscoredCount,
+    cutCount: filteredOut.length,
+    advancingCount: advancing.length,
     unscoredCount,
   };
 }
@@ -220,10 +240,34 @@ export function challengeScore(
   );
 }
 
-export function getOverallWinners<T extends { finalBlendedScore: number | null }>(projects: T[]): T[] {
+export function disputedCriteria(sub: Pick<Submission, "humanScores">): string[] {
+  const byCriterion = new Map<string, number[]>();
+  for (const ballot of sub.humanScores) {
+    for (const { criterionId, score } of ballot.criterionScores) {
+      const values = byCriterion.get(criterionId) ?? [];
+      values.push(score);
+      byCriterion.set(criterionId, values);
+    }
+  }
+  return [...byCriterion].filter(([, values]) => Math.max(...values) - Math.min(...values) >= 4).map(([id]) => id);
+}
+
+export function needsPanelDecision(sub: Pick<Submission, "humanScores" | "panelDecision">) {
+  const decision = sub.panelDecision;
+  return disputedCriteria(sub).length > 0 && !(
+    decision && decision.ballotIds.length === sub.humanScores.length &&
+    sub.humanScores.every((ballot) => decision.ballotIds.includes(ballot.id))
+  );
+}
+
+export function getOverallWinners<T extends Pick<Submission, "id" | "interview" | "humanScores" | "finalBlendedScore">>(projects: T[], config: HackathonConfig): T[] {
+  const { filteredOutIds } = getPrefilterCut(projects, config);
   let topScore = -Infinity;
   let winners: T[] = [];
   for (const project of projects) {
+    if (filteredOutIds.has(project.id) ||
+        (config.judgingMode !== "human_only" && config.judgingMode !== "ai_summary" && project.interview.aiEvaluation?.overallScore == null) ||
+        (config.judgingMode !== "ai_only" && project.humanScores.length < config.requiredJudgesPerProject)) continue;
     const score = project.finalBlendedScore;
     if (score === null || !Number.isFinite(score) || score < topScore) continue;
     if (score > topScore) winners = [];

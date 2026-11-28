@@ -638,6 +638,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           )}
         </section>
 
+        {hackathon.briefUrl && <a className="block text-sm text-[#c43d00] underline" href={hackathon.briefUrl} target="_blank" rel="noreferrer">Read the main challenge brief</a>}
         {(hackathon.challenges ?? []).length > 0 && (
           <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-white p-6">
             <div>
@@ -675,6 +676,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                       {c.description}
                     </span>
                   )}
+                  {c.briefUrl && <a className="block text-sm text-[#c43d00] underline" href={c.briefUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Read challenge brief</a>}
                   {c.prize && (
                     <span className="block text-xs font-medium text-[#ff5400]">
                       Prize: {c.prize}

@@ -5,10 +5,13 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { HackathonCard, HackathonCardGrid, type HackathonSummary } from "@/components/HackathonCards";
 import { fetchJson } from "@/lib/fetch-json";
+import { DemoRecorder } from "@/components/DemoRecorder";
+import { PresentationTools } from "@/components/PresentationTools";
 import { MarkdownView } from "@/components/MarkdownView";
 import { RoleGate } from "@/components/RoleGate";
 import {
-  allCriteriaFor,
+  humanCriteriaFor,
+  needsHumanPanel,
   getEnteredChallenges,
   getPrefilterCut,
 } from "@/lib/challenges";
@@ -42,12 +45,37 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
   const [submissions, setSubmissions] = useState<PublicSubmission[]>([]);
   const [selectedId, setSelectedId] = useState(projectId);
   const [artifactTab, setArtifactTab] = useState<ArtifactTab>("blurb");
-  const [onlyNeedsJudging, setOnlyNeedsJudging] = useState(false);
+  const [onlyNeedsJudging, setOnlyNeedsJudging] = useState(true);
   const [judgeName, setJudgeName] = useState("");
   const [comments, setComments] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const [loadedDraft, setLoadedDraft] = useState("");
+  const draftKey = viewerId && selectedId ? `judgr-ballot:${viewerId}:${eventQuery}:${selectedId}` : "";
+
+  function restoreBallot(key: string) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      setScores(saved?.scores ?? {});
+      setComments(saved?.comments ?? "");
+    } catch {
+      setScores({});
+      setComments("");
+    }
+    setLoadedDraft(key);
+  }
+
+  useEffect(() => {
+    if (!draftKey || loadedDraft !== draftKey) return;
+    try {
+      if (Object.keys(scores).length || comments) sessionStorage.setItem(draftKey, JSON.stringify({ scores, comments }));
+      else sessionStorage.removeItem(draftKey);
+    } catch {
+      // Storage may be unavailable in a private browser session.
+    }
+  }, [comments, draftKey, loadedDraft, scores]);
 
   const loadData = useCallback(async (authRes: { role?: string; user?: { id: string; name: string } }, signal?: AbortSignal) => {
     if (authRes.role === "judge" || authRes.role === "organizer") {
@@ -62,11 +90,12 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         setConfig(event);
         setSubmissions(sRes.submissions ?? []);
         setViewerId(authRes.user?.id);
+        if (authRes.user?.id && projectId) restoreBallot(`judgr-ballot:${authRes.user.id}:${eventQuery}:${projectId}`);
         setJudgeName(authRes.user?.name ?? "");
       }
     }
     if (!signal?.aborted) setRole(authRes.role ?? "public");
-  }, [eventQuery]);
+  }, [eventQuery, projectId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -124,9 +153,9 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         body: JSON.stringify({
           judgeName,
           comments,
-          criterionScores: allCriteriaFor(activeSub, config).map((c) => ({
+          criterionScores: humanCriteriaFor(activeSub, config).map((c) => ({
             criterionId: c.id,
-            score: Number(scores[c.id] ?? 7.5),
+            score: scores[c.id],
           })),
         }),
       });
@@ -136,6 +165,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
           prev.map((s) => (s.id === targetId ? data.submission : s))
         );
         setComments("");
+        setScores({});
         setFeedback("Score recorded.");
       } else {
         setFeedback(data.error ?? "Could not submit the scorecard.");
@@ -174,31 +204,6 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
     }
   }
 
-  async function handleEraseProject() {
-    if (!activeSub || !window.confirm("Permanently delete this project, its AI Q&A and scores?")) return;
-    setFeedback(null);
-    setSubmitting(true);
-    try {
-      const response = await fetch(`/api/submissions/${activeSub.id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error();
-      setSubmissions((current) => current.filter((submission) => submission.id !== activeSub.id));
-      setSelectedId("");
-      setFeedback("Project deleted.");
-    } catch {
-      setFeedback("Could not delete the project.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function stepScore(criterionId: string, delta: number) {
-    setScores((prev) => {
-      const current = prev[criterionId] ?? 7.5;
-      const next = Math.max(0, Math.min(10, Math.round((current + delta) * 2) / 2));
-      return { ...prev, [criterionId]: next };
-    });
-  }
-
   function loadAiDraftIntoScorecard() {
     if (!activeSub?.interview.aiEvaluation) return;
     const next: Record<string, number> = {};
@@ -234,34 +239,33 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
 
   const requiredCount = config?.requiredJudgesPerProject ?? 1;
   const prefilter = getPrefilterCut(submissions, config);
-  const needsJudging = submissions.filter((submission) =>
-    config?.judgingMode === "ai_only"
+  const needsJudging = submissions.filter((submission) => !submission.recusedIds?.includes(viewerId ?? "")).filter((submission) =>
+    config && !needsHumanPanel(submission, config)
       ? !submission.interview.aiEvaluation
-      : submission.humanScores.length < requiredCount && (role === "organizer"
+      : !prefilter.filteredOutIds.has(submission.id) && submission.humanScores.length < requiredCount && (role === "organizer"
           ? !!viewerId && submission.organizerJudgeIds?.includes(viewerId)
           : !prefilter.filteredOutIds.has(submission.id)),
   );
   const visibleSubs = onlyNeedsJudging ? needsJudging : submissions;
   const activeSub = submissions.find((submission) => submission.id === selectedId);
   const activeProjectAssigned = !!viewerId && !!activeSub?.organizerJudgeIds?.includes(viewerId);
-  const canScoreActiveProject = role !== "organizer" || (activeProjectAssigned && config?.stage !== "completed");
+  const canScoreActiveProject = !!activeSub && !activeSub.recusedIds?.includes(viewerId ?? "") && !!config && config.stage !== "completed" && !config.winnersAnnounced && needsHumanPanel(activeSub, config) && activeSub.humanScores.length < requiredCount && (!prefilter.active || !!config.shortlist || !prefilter.unscoredCount) && !prefilter.filteredOutIds.has(activeSub.id) && (role !== "organizer" || activeProjectAssigned);
   const canReallocate = role === "organizer" && (config?.organizerIds?.length ?? 0) > 1 &&
     config?.stage !== "completed" && config?.judgingMode !== "ai_only";
 
   function openProject(id: string) {
     setSelectedId(id);
     setArtifactTab("blurb");
-    setComments("");
-    setScores({});
+    restoreBallot(id && viewerId ? `judgr-ballot:${viewerId}:${eventQuery}:${id}` : "");
     setFeedback(null);
   }
 
   const enteredChallenges =
     activeSub && config ? getEnteredChallenges(activeSub, config) : [];
   const scoreGroups = [
-    { id: "main", label: "", criteria: config?.criteria ?? [] },
+    { id: "main", label: "", criteria: config?.judgingMode === "ai_only" && !enteredChallenges.some((track) => track.aiJudgingEnabled === false && !track.criteria.length) ? [] : config?.criteria ?? [] },
     ...enteredChallenges
-      .filter((c) => c.criteria.length > 0)
+      .filter((c) => c.criteria.length > 0 && (config?.judgingMode !== "ai_only" || c.aiJudgingEnabled === false))
       .map((c) => ({ id: c.id, label: c.name, criteria: c.criteria })),
   ];
 
@@ -293,11 +297,15 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         )}
       </div>
 
+      {config?.demoSessionInstructions && <details className="rounded-md border p-3">
+        <summary className="cursor-pointer font-semibold">Live demo and Q&amp;A details</summary>
+        <p className="whitespace-pre-wrap text-sm">{config.demoSessionInstructions}</p>
+      </details>}
       {prefilter.active && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#ff5400]/30 bg-[#fff4ed] px-4 py-2.5 text-xs text-[#0a0a0a]">
           <span>
             <strong className="text-[#ff5400]">AI Pre-Filter Active:</strong>{" "}
-            Eliminating the bottom {prefilter.percent}% by AI score (
+            {config?.shortlist ? "Shortlist locked" : "Shortlist preview; locks with the first human ballot"} ({prefilter.percent}% screening target,
             {prefilter.cutCount} filtered out, {prefilter.advancingCount}{" "}
             advancing
             {prefilter.cutoffScore !== null
@@ -376,11 +384,6 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                 <button type="button" onClick={() => void reallocateProjects(activeSub)} disabled={submitting}
                   className="mt-2 mr-4 text-xs font-semibold underline disabled:opacity-50">
                   Reassign Project
-                </button>
-              )}
-              {role === "organizer" && (
-                <button type="button" onClick={handleEraseProject} disabled={submitting} className="mt-2 text-xs font-semibold text-red-700 underline">
-                  Permanently delete project
                 </button>
               )}
               {enteredChallenges.length > 0 && (
@@ -570,7 +573,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                           </span>
                         )}
                       <span className="rounded-md bg-[#ffaa00] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-[#0a0a0a]">
-                        {activeSub.interview.aiEvaluation.overallScore}/100
+                        {config.judgingMode === "ai_summary" ? "Summary only" : `${activeSub.interview.aiEvaluation.overallScore}/100`}
                       </span>
                     </div>
                   </div>
@@ -622,7 +625,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         )}
                     </div>
                   )}
-                  <details className="rounded-md border border-[#e5e5e5] bg-white p-3 text-xs">
+                  {config.judgingMode !== "ai_summary" && <details className="rounded-md border border-[#e5e5e5] bg-white p-3 text-xs">
                     <summary className="cursor-pointer font-semibold">AI scoring by criterion</summary>
                     <dl className="mt-2 space-y-3">
                       {activeSub.interview.aiEvaluation.criterionScores.map((criterion) => (
@@ -632,7 +635,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         </div>
                       ))}
                     </dl>
-                  </details>
+                  </details>}
                   {config.judgingMode === "ai_co_judge" && (
                     <button
                       type="button"
@@ -645,7 +648,25 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                 </div>
               )}
 
-              <form onSubmit={handleScoreSubmit} className="space-y-4">
+              <PresentationTools key={activeSub.id} />
+              {needsHumanPanel(activeSub, config) && !activeSub.recusedIds?.includes(viewerId ?? "") && <DemoRecorder key={activeSub.id} projectId={activeSub.id} open={config.stage !== "completed" && !config.winnersAnnounced} />}
+              {canScoreActiveProject && <button type="button" disabled={submitting} className="text-sm underline"
+                onClick={async () => {
+                  if (!window.confirm("Recuse yourself from this project? You will no longer be able to score it.")) return;
+                  setSubmitting(true);
+                  try {
+                    const res = await fetch(`/api/submissions/${activeSub.id}/judge`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "recuse" }) });
+                    if (!res.ok) throw new Error();
+                    const data = await res.json();
+                    setSubmissions((prev) => prev.map((sub) => sub.id === activeSub.id ? { ...data.submission, recusedIds: [viewerId] } : sub));
+                    openProject("");
+                    setFeedback("Recusal recorded.");
+                  } catch { setFeedback("Could not record recusal."); }
+                  finally { setSubmitting(false); }
+                }}>Declare a conflict and recuse</button>}
+              {needsHumanPanel(activeSub, config) && <form onSubmit={handleScoreSubmit} className="space-y-4">
+                {config.briefUrl && <a href={config.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-[#c43d00] underline">Read main challenge brief</a>}
+                {getEnteredChallenges(activeSub, config).map((challenge) => challenge.briefUrl && <a key={challenge.id} href={challenge.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-[#c43d00] underline">Read {challenge.name} brief</a>)}
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
                   Weighted Scorecard
                 </h3>
@@ -670,43 +691,39 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                       {group.criteria.map((c) => (
                         <div
                           key={c.id}
-                          className="flex items-center justify-between rounded-md border border-[#e5e5e5] bg-white px-3 py-2.5"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#e5e5e5] bg-white px-3 py-2.5"
                         >
                           <div>
                             <div className="text-xs font-semibold text-[#0a0a0a]">
                               {c.name}
                             </div>
                             <div className="font-mono text-[11px] tabular-nums text-[#525252]">
-                              {c.weight}% weight
+                              {c.weight}% weight - {c.description}
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => stepScore(c.id, -0.5)}
-                              className="h-7 w-7 rounded-md border border-[#e5e5e5] text-xs font-bold text-[#0a0a0a] hover:border-[#ff5400]"
-                            >
-                              -
-                            </button>
-                            <span className="w-10 text-center font-mono text-sm font-bold tabular-nums text-[#ff5400]">
-                              {(scores[c.id] ?? 7.5).toFixed(1)}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => stepScore(c.id, 0.5)}
-                              className="h-7 w-7 rounded-md border border-[#e5e5e5] text-xs font-bold text-[#0a0a0a] hover:border-[#ff5400]"
-                            >
-                              +
-                            </button>
-                          </div>
+                          <input type="number" min={0} max={10} step="any" required
+                            aria-label={`${c.name} score out of 10`} placeholder="0-10"
+                            className="w-20 rounded border p-2" value={scores[c.id] ?? ""}
+                            onChange={(event) => {
+                              const value = event.target.valueAsNumber;
+                              setScores((previous) => {
+                                const next = { ...previous };
+                                if (Number.isFinite(value)) next[c.id] = value;
+                                else delete next[c.id];
+                                return next;
+                              });
+                            }} />
                         </div>
                       ))}
                     </div>
                   ))}
                 </div>
 
-                <textarea
+                <p className="text-xs text-neutral-600" role="status">
+                  {humanCriteriaFor(activeSub, config).filter((criterion) => scores[criterion.id] !== undefined).length} of {humanCriteriaFor(activeSub, config).length} criteria scored
+                </p>
+                <textarea aria-label="Feedback for the team"
                   rows={2}
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
@@ -738,7 +755,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                       ? "Approve & Submit Co-Judge Score"
                       : "Submit Scorecard"}
                 </button>
-              </form>
+              </form>}
             </div>
           </div>
         </div>

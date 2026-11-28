@@ -27,7 +27,7 @@ export async function GET(
     canEditPrivacy: !gallery && !!submission.ownerId && submission.ownerId === (await getSessionUser())?.id,
     canEraseSubmission,
     overallWinner: hackathon?.winnersAnnounced === true &&
-      getOverallWinners(await listSubmissions(hackathon.id)).some((project) => project.id === id),
+      getOverallWinners(await listSubmissions(hackathon.id), hackathon).some((project) => project.id === id),
     canRunInterview: !gallery && await canRunSubmissionInterview(submission),
     hackathon: hackathon && {
       stage: hackathon.stage,

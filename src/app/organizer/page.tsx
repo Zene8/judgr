@@ -1,4 +1,5 @@
 "use client";
+import { BriefUpload } from "@/components/BriefUpload";
 
 import Link from "next/link";
 import { fetchJson } from "@/lib/fetch-json";
@@ -14,9 +15,10 @@ import { ChallengeEditor, isChallengeValid } from "@/components/ChallengeEditor"
 import { SubmissionLinkBox } from "@/components/SubmissionLinkBox";
 import { applyDraft, type AutoSetupDraft } from "@/lib/autosetup";
 import {
+  disputedCriteria, needsPanelDecision, allCriteriaFor,
   challengeScore,
   getEnteredChallenges,
-  getPrefilterCut,
+  needsHumanPanel, getPrefilterCut,
   getOverallWinners,
 } from "@/lib/challenges";
 import type {
@@ -51,8 +53,8 @@ function isSubmissionJudged(
 ): boolean {
   const hasAi = Boolean(sub.interview.aiEvaluation);
   const hasHumans = sub.humanScores.length >= config.requiredJudgesPerProject;
-  if (config.judgingMode === "ai_only") return hasAi;
-  if (config.judgingMode === "human_only") return hasHumans;
+  if (config.judgingMode === "ai_only") return hasAi && (!needsHumanPanel(sub, config) || hasHumans);
+  if (config.judgingMode === "human_only" || config.judgingMode === "ai_summary") return hasHumans;
   return hasAi && hasHumans;
 }
 
@@ -155,8 +157,10 @@ export default function OrganizerPage() {
           tagline: nextConfig.tagline,
           description: nextConfig.description,
           prizesSummary: nextConfig.prizesSummary,
+          briefUrl: nextConfig.briefUrl ?? "",
           rulesSummary: nextConfig.rulesSummary,
           stage: nextConfig.stage,
+          demoSessionInstructions: nextConfig.demoSessionInstructions ?? "",
           endsAt: nextConfig.endsAt ?? null,
           judgingMode: nextConfig.judgingMode,
           requiredJudgesPerProject: Number(nextConfig.requiredJudgesPerProject),
@@ -782,7 +786,7 @@ export default function OrganizerPage() {
   );
   const challengesValid = (config.challenges ?? []).every(isChallengeValid);
   const prefilter = getPrefilterCut(submissions, config);
-  const overallWinnerIds = new Set(getOverallWinners(submissions).map((submission) => submission.id));
+  const overallWinnerIds = new Set(getOverallWinners(submissions, config).map((submission) => submission.id));
   const judgedCount = submissions.filter(
     (s) => prefilter.filteredOutIds.has(s.id) || isSubmissionJudged(s, config)
   ).length;
@@ -986,6 +990,14 @@ export default function OrganizerPage() {
               <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
                 Stages & Judging Mode
               </h2>
+              <details open={config.demoSessionInstructions ? true : undefined}>
+                <summary className="cursor-pointer text-sm font-semibold">Live demo or panel Q&amp;A</summary>
+                <label className="mt-3 block text-sm" htmlFor="demo-instructions">Session details for teams and judges</label>
+                <textarea id="demo-instructions" className={inputCls} maxLength={2000}
+                  placeholder="Include the room or meeting location, time zone, demo length and Q&A format."
+                  value={config.demoSessionInstructions ?? ""}
+                  onChange={(e) => setConfig({ ...config, demoSessionInstructions: e.target.value })} />
+              </details>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[#0a0a0a]" htmlFor="ends-at">Hackathon end date and time (UTC)</label>
@@ -1039,6 +1051,7 @@ export default function OrganizerPage() {
                     }
                     className={inputCls}
                   >
+                    <option value="ai_summary">AI summaries only (humans score)</option>
                     <option value="ai_only">Fully Automatic (AI Only)</option>
                     <option value="ai_prefilter">
                       AI Pre-Filter (Eliminate bottom X% before human judging)
@@ -1485,7 +1498,9 @@ export default function OrganizerPage() {
               )}
             </section>
 
+            <BriefUpload eventId={config.id} value={config.briefUrl} onChange={(briefUrl) => setConfig({ ...config, briefUrl })} />
             <ChallengeEditor
+              eventId={config.id}
               challenges={config.challenges ?? []}
               onChange={(challenges) => setConfig({ ...config, challenges })}
               inputCls={inputCls}
@@ -1779,8 +1794,9 @@ export default function OrganizerPage() {
                         {s.teamName} • AI:{" "}
                         {s.interview.aiEvaluation?.overallScore ?? "—"} • Judges:{" "}
                         {s.humanScores.length}/{config.requiredJudgesPerProject} •
-                        Final: {s.finalBlendedScore ?? "—"}
+                        {judged ? "Final" : "Provisional"}: {s.finalBlendedScore ?? "—"}
                       </p>
+                      {!s.interview.aiEvaluation && s.interview.reviewFailedAt && config.judgingMode !== "human_only" && <p role="status" className="text-sm text-red-700">AI review failed. Retry using Run AI Review.</p>}
                       {getEnteredChallenges(s, config).map((challenge) => {
                         const key = `${s.id}:${challenge.id}`;
                         return (
@@ -1826,6 +1842,23 @@ export default function OrganizerPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {s.recusedIds?.length ? <span className="text-xs">{s.recusedIds.length} recused</span> : null}
+                      {needsPanelDecision(s) ? <form className="w-full space-y-2 rounded border p-3" onSubmit={async (e) => {
+                        e.preventDefault();
+                        const note = new FormData(e.currentTarget).get("note");
+                        try {
+                          const response = await fetch(`/api/submissions/${s.id}/judge`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resolve", note }) });
+                          const data = await response.json();
+                          if (!response.ok) throw new Error(data.error);
+                          setSubmissions((prev) => prev.map((entry) => entry.id === s.id ? data.submission : entry));
+                        } catch (err) { setError(err instanceof Error ? err.message : "Could not record panel decision."); }
+                      }}>
+                        <strong>Panel discussion required</strong>
+                        {disputedCriteria(s).map((id) => <p key={id} className="text-sm">{allCriteriaFor(s, config).find((c) => c.id === id)?.name ?? id} &mdash; {s.humanScores.flatMap((b) => b.criterionScores.filter((c) => c.criterionId === id).map((c) => `${b.judgeName}: ${c.score}/10`)).join(", ")}</p>)}
+                        <textarea name="note" required maxLength={1000} aria-label="Panel decision" placeholder="After discussion, why does the panel accept the combined score?" className="block w-full rounded border p-2" />
+                        <button className="text-sm underline">Record decision and keep ballots</button>
+                      </form> : s.panelDecision && <p className="text-sm">Panel decision: {s.panelDecision.note}</p>}
+                      <Link className="text-xs font-semibold underline" href={`/submissions/${s.id}?view=manage`}>Manage project</Link>
                       {config.judgingMode !== "human_only" && config.stage !== "completed" && (
                       <button
                         type="button"
