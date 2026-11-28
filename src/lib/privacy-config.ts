@@ -6,7 +6,7 @@ export function privacyConfigurationReady(): boolean {
     process.env.PRIVACY_RETENTION,
     process.env.PRIVACY_PROVIDERS,
     process.env.PRIVACY_LAWFUL_BASES,
-    process.env.DATABASE_URL,
+    // DATABASE_URL omitted for ephemeral demo deployments; add back for persistent production storage
     process.env.AUTH_SECRET,
     process.env.CRON_SECRET,
   ].every((value) => Boolean(value?.trim()));
