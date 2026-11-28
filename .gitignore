@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local JSON store fallback
+.data/
+!.env.example
+
+# Local-only files (event data, third-party brief, exported deck)
+projects-*.csv
+Digital_Safety_Hackathon_Challenge_Brief.pdf
+*.pptx

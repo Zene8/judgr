@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# judgr
 
-## Getting Started
+Hackathon submissions and judging, from submissions to winners in one place.
 
-First, run the development server:
+Judging is the worst part of a hackathon. Every project lands at once and results are due the same day. Organizers chase judges and scores, standards differ between judges, and industry professionals give up their day to judge. judgr fixes that.
+
+- **Pitch deck:** https://claude.ai/artifact/WJzLpvgHdJFwb2vxCkDw2K
+- **Pitch script and Q&A notes:** [PITCH.md](PITCH.md)
+- **Market sizing and sources:** [MARKET.md](MARKET.md)
+
+## What it does
+
+1. **Collect:** teams submit against the published criteria: write-up, GitHub repo, live link, photos, video and presentation. Organizers can also import a Devpost CSV export.
+2. **Question:** an AI interview asks every team follow-up questions about its project.
+3. **Score:** AI reads the write-up, the repo and README, the live site, the media and the pitch transcript. It scores each rubric criterion and gives reasons.
+4. **Decide:** the organizer picks a judging mode: AI only, human only, AI co-judge, or a weighted AI and human blend. Judges score in the app, and the organizer picks the winners and exports the results to CSV.
+
+## Pages
+
+| Route | Who | Purpose |
+|---|---|---|
+| `/` | Everyone | Landing page |
+| `/submit` | Teams | Submit a project |
+| `/candidate` | Teams | AI interview |
+| `/organizer` | Organizers | Set up the hackathon, rubric, judging mode and AI weight; import from Devpost; assign judges; pick winners |
+| `/judge` | Judges | Score assigned projects |
+| `/submissions/[id]` | Organizers, judges | Project detail with AI and human scores |
+| `/gallery` | Everyone | Public project gallery and winners |
+| `/privacy` | Everyone | Privacy notice, data export and deletion |
+
+## Tech stack
+
+- Next.js 16 (App Router), React 19, Tailwind CSS 4, TypeScript and zod
+- PostgreSQL through `pg`. Without `DATABASE_URL`, it falls back to a local JSON store in `.data/`.
+- Google Gemini for AI questions and scoring, with OpenAI as an option
+- GitHub API for repo scanning
+- Browser speech synthesis for voice, with ElevenLabs as an option
+- Vercel deployment with an hourly data-purge cron job (`vercel.json`)
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY at minimum
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The demo passcodes are set in `.env.local`: `ORGANIZER_PASSCODE` and `JUDGE_PASSCODE`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy to Vercel. Set the variables from `.env.example` in the project settings. Change `AUTH_SECRET`, the passcodes and `CRON_SECRET`, and fill in the `PRIVACY_*` values. See [DEPLOYMENT-PRIVACY.md](DEPLOYMENT-PRIVACY.md).
