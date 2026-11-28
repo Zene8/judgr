@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "crons": [{ "path": "/api/cron/purge", "schedule": "0 * * * *" }]
+  "crons": [{ "path": "/api/cron/purge", "schedule": "0 0 * * *" }]
 }
