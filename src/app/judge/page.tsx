@@ -223,7 +223,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
   }
   if (role === "loading") return <div className="h-64 animate-pulse bg-[#fafafa]" />;
   if (role !== "judge" && role !== "organizer") {
-    return <RoleGate requiredRole="judge" onAuthenticated={() => window.location.reload()} />;
+    return <RoleGate requiredRole="judge" onAuthenticated={(eventId) => { if (eventId) window.location.href = `/judge?event=${encodeURIComponent(eventId)}`; else window.location.reload(); }} />;
   }
 
   if (!eventQuery) return (

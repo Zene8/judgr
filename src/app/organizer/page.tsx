@@ -347,6 +347,21 @@ export default function OrganizerPage() {
     }
   }
 
+  async function handleRotateJudgeCode() {
+    if (!config) return;
+    if (config.judgeCode && !window.confirm("Generate a new judge code? Judges using the current code will be signed out.")) return;
+    setError(null);
+    setMessage(null);
+    const res = await fetch(`/api/hackathon/judge-code?event=${encodeURIComponent(config.id)}`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.error || "Could not create a judge code");
+      return;
+    }
+    setConfig({ ...config, judgeCode: data.judgeCode });
+    setMessage("New judge access code created");
+  }
+
   async function handleInviteOrganizer(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -1437,6 +1452,49 @@ export default function OrganizerPage() {
                 placeholder="Global AI prompt..."
                 className={inputCls}
               />
+            </section>
+
+            {/* Judge access */}
+            <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-white p-6">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+                Judge Access
+              </h2>
+              <p className="text-xs text-[#525252]">
+                Share this link and code with your judges. The code only opens this hackathon.
+              </p>
+              {config.judgeCode ? (
+                <div className="space-y-2 rounded-md border border-[#e5e5e5] bg-[#fff4ed] p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <code className="truncate font-mono text-[#0a0a0a]">
+                      {typeof window !== "undefined" ? window.location.origin : ""}/judge?event={config.id}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard.writeText(`${window.location.origin}/judge?event=${encodeURIComponent(config.id)}`)}
+                      className="shrink-0 font-semibold text-[#ff5400] hover:underline"
+                    >
+                      Copy link
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <code className="font-mono text-sm font-bold tracking-wider text-[#0a0a0a]">{config.judgeCode}</code>
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard.writeText(config.judgeCode ?? "")}
+                      className="shrink-0 font-semibold text-[#ff5400] hover:underline"
+                    >
+                      Copy code
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleRotateJudgeCode}
+                className="rounded-md border border-[#e5e5e5] px-4 py-2 text-xs font-semibold text-[#0a0a0a] hover:border-[#ff5400]"
+              >
+                {config.judgeCode ? "Generate new code" : "Create judge code"}
+              </button>
             </section>
 
             {/* Co-Organizers & Invites */}

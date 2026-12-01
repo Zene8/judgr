@@ -1,7 +1,7 @@
 ﻿import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/security";
+import { getSessionUser, judgeCanAccess } from "@/lib/security";
 import { getSubmissionById, getHackathonById, updateSubmission } from "@/lib/store";
 import { createUpload, getUpload, claimUploads, readUpload, pendingUploadBytes } from "@/lib/uploads";
 import { uploadRef, UPLOAD_RULES } from "@/lib/upload-rules";
@@ -18,7 +18,7 @@ async function panel(context: Context) {
   const config = sub && await getHackathonById(sub.hackathonId);
   if (!user || !sub || !config || sub.recusedIds?.includes(user.id)) return null;
   const organizer = user.role === "organizer" && !!config.organizerIds?.includes(user.id);
-  if (!organizer && user.role !== "judge") return null;
+  if (!organizer && !judgeCanAccess(user, config)) return null;
   const panelist = organizer || sub.organizerJudgeIds?.includes(user.id) ||
     sub.humanScores.some((score) => score.organizerJudgeId === user.id);
   const recordings = (sub.demoRecordings ?? []).filter((item) => panelist || item.recordedBy === user.id);

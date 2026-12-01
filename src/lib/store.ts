@@ -285,6 +285,7 @@ export async function updateHackathonConfig(
       organizerIds: previous?.organizerIds ?? next.organizerIds,
       organizerEmails: previous?.organizerEmails ?? next.organizerEmails,
       invites: previous?.invites ?? next.invites,
+      judgeCode: previous?.judgeCode ?? next.judgeCode,
       completedAt: next.stage === "completed"
         ? (previous?.completedAt ?? new Date().toISOString())
         : null,
@@ -312,6 +313,18 @@ export async function updateHackathonConfig(
       assignEventProjects(state, updated);
     }
     return updated;
+  });
+}
+
+export async function setJudgeCode(
+  hackathonId: string,
+  judgeCode: string
+): Promise<HackathonConfig | null> {
+  return mutateState((state) => {
+    const idx = state.hackathons.findIndex((h) => h.id === hackathonId);
+    if (idx === -1) return null;
+    state.hackathons[idx] = { ...state.hackathons[idx], judgeCode };
+    return state.hackathons[idx];
   });
 }
 
@@ -490,11 +503,22 @@ export async function renameAccount(id: string, name: string): Promise<boolean> 
   });
 }
 
+/** Returns null when the email is already registered (checked under the write lock). */
 export async function createUserAccount(
   user: UserAccount
-): Promise<UserAccount> {
+): Promise<UserAccount | null> {
   return mutateState((state) => {
+    const email = user.email.trim().toLowerCase();
+    if (state.users.some((u) => u.email.toLowerCase() === email)) return null;
     state.users.push(user);
     return user;
   });
+}
+
+/** Cheap connectivity probe for health checks. */
+export async function pingStore(): Promise<"postgres" | "local"> {
+  const pool = getPgPool();
+  if (!pool) return "local";
+  await pool.query("SELECT 1");
+  return "postgres";
 }

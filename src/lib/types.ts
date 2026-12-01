@@ -106,6 +106,8 @@ export interface HackathonConfig {
   organizerEmails?: string[];
   organizerIds?: string[];
   invites?: OrganizerInvite[];
+  /** Per-event judge access code. Only organizers of the event may see it. */
+  judgeCode?: string;
   requirements: SubmissionRequirements;
   platformConfig: PlatformConfig;
   aiCapabilities: AiCapabilitiesConfig;
@@ -233,4 +235,8 @@ export interface SessionUser {
   name: string;
   email: string;
   role: UserRole;
+  /** Judge sessions from an event access code are scoped to that event. */
+  eventId?: string;
+  /** Fingerprint of the access code used; rotating the code revokes the session. */
+  judgeKey?: string;
 }

@@ -35,7 +35,7 @@ Judging is the worst part of a hackathon. Every project lands at once and result
 - Google Gemini for AI questions and scoring, with OpenAI as an option
 - GitHub API for repo scanning
 - Browser speech synthesis for voice, with ElevenLabs as an option
-- Vercel deployment with an hourly data-purge cron job (`vercel.json`)
+- Vercel deployment with a daily data-purge cron job (`vercel.json`)
 
 ## Run locally
 
@@ -45,7 +45,11 @@ cp .env.example .env.local   # add GEMINI_API_KEY at minimum
 npm run dev
 ```
 
-Open http://localhost:3000. The demo passcodes are set in `.env.local`: `ORGANIZER_PASSCODE` and `JUDGE_PASSCODE`.
+Open http://localhost:3000. The demo passcodes are set in `.env.local`: `ORGANIZER_PASSCODE` and `JUDGE_PASSCODE`. These work in development only.
+
+### Judge access
+
+Each event has its own judge access code. In the organizer dashboard, open **Judge Access**, click **Create judge code**, and share the `/judge?event=<id>` link and code with your judges. A judge's session only works for that event. Generating a new code signs out every judge using the old one.
 
 ## Checks
 
@@ -57,4 +61,4 @@ npm run build
 
 ## Deploy
 
-Deploy to Vercel. Set the variables from `.env.example` in the project settings. Change `AUTH_SECRET`, the passcodes and `CRON_SECRET`, and fill in the `PRIVACY_*` values. See [DEPLOYMENT-PRIVACY.md](DEPLOYMENT-PRIVACY.md).
+Deploy to Vercel. Set the variables from `.env.example` in the project settings. Change `AUTH_SECRET` and `CRON_SECRET`, and fill in the `PRIVACY_*` values. See [DEPLOYMENT-PRIVACY.md](DEPLOYMENT-PRIVACY.md).

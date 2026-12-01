@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { getSessionUser, toPublicSubmission } from "@/lib/security";
+import { getSessionUser, judgeCanAccess, toPublicSubmission } from "@/lib/security";
 import { allocateOrganizers } from "@/lib/organizer-assignments";
 import { getPrefilterCut, needsPanelDecision, humanCriteriaFor, needsHumanPanel } from "@/lib/challenges";
 import {
@@ -40,7 +40,8 @@ export async function POST(
     let accepted = false;
     const updated = await updateSubmission(id, (current, config) => {
       if (config.winnersAnnounced || (action === "recuse" && config.stage === "completed") ||
-          (role === "organizer" && !config.organizerIds?.includes(user.id))) return current;
+          (role === "organizer" && !config.organizerIds?.includes(user.id)) ||
+          (role === "judge" && !judgeCanAccess(user, config))) return current;
       if (action === "resolve") {
         if (!needsPanelDecision(current) || current.recusedIds?.includes(user.id)) return current;
         accepted = true;
@@ -70,7 +71,8 @@ export async function POST(
     );
   }
   const config = await getHackathonById(existing.hackathonId);
-  if (!config || (role === "organizer" && !config.organizerIds?.includes(user.id))) {
+  if (!config || (role === "organizer" && !config.organizerIds?.includes(user.id)) ||
+      (role === "judge" && !judgeCanAccess(user, config))) {
     return NextResponse.json(
       { error: "Hackathon not found for this submission." },
       { status: 404 }

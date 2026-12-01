@@ -3,7 +3,7 @@ import { reviewSubmission, usesAiJudging } from "@/lib/automatic-review";
 import crypto from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { getRequestHackathon, getSessionUser, toPublicSubmission } from "@/lib/security";
+import { getRequestHackathon, getSessionUser, judgeCanAccess, toPublicSubmission } from "@/lib/security";
 import {
   createSubmission,
   getHackathonById,
@@ -40,6 +40,7 @@ export async function GET(request: Request) {
   const event = eventId ? await getHackathonById(eventId)
     : await getRequestHackathon(publicScope ? "public" : undefined);
   const isOrganizer = role === "organizer" && !!user && event?.organizerIds?.includes(user.id);
+  const isJudge = judgeCanAccess(user, event);
   if (eventId && (event?.id !== eventId || (role === "organizer" && !isOrganizer && !publicScope))) {
     return NextResponse.json({ error: "Hackathon not found" }, { status: 404 });
   }
@@ -54,8 +55,8 @@ export async function GET(request: Request) {
     submissions: submissions.filter((s) => {
       if (scope === "mine") return !!s.ownerId && s.ownerId === user?.id;
       if (scope === "gallery") return s.publicDisplay === true;
-      return isOrganizer || role === "judge" || s.publicDisplay === true || (!!s.ownerId && s.ownerId === user?.id);
-    }).map((s) => ({ ...toPublicSubmission(s, !publicScope && (isOrganizer || role === "judge") ? role : "public"), ...(!publicScope && role === "judge" && user ? { recusedIds: s.recusedIds?.includes(user.id) ? [user.id] : [] } : {}) })),
+      return isOrganizer || isJudge || s.publicDisplay === true || (!!s.ownerId && s.ownerId === user?.id);
+    }).map((s) => ({ ...toPublicSubmission(s, !publicScope && (isOrganizer || isJudge) ? role : "public"), ...(!publicScope && isJudge && user ? { recusedIds: s.recusedIds?.includes(user.id) ? [user.id] : [] } : {}) })),
   });
 }
 

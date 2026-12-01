@@ -9,6 +9,8 @@ import {
   getSessionCookieName,
   getSessionUser,
   hashPassword,
+  judgeCodeKey,
+  normalizeJudgeCode,
   timingSafeEqualStr,
   verifyPassword,
 } from "@/lib/security";
@@ -16,6 +18,8 @@ import {
   acceptOrganizerInvite,
   createUserAccount,
   findUserByEmail,
+  getHackathonById,
+  listHackathons,
 } from "@/lib/store";
 import type { SessionUser } from "@/lib/types";
 import { privacyConfigurationReady } from "@/lib/privacy-config";
@@ -24,7 +28,7 @@ const registerSchema = z.object({
   mode: z.literal("register"),
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(150),
-  password: z.string().min(6).max(120),
+  password: z.string().min(8).max(120),
   role: z.enum(["organizer", "participant"]),
   inviteCode: z.string().trim().max(64).optional(),
 });
@@ -39,6 +43,7 @@ const emailLoginSchema = z.object({
 const passcodeLoginSchema = z.object({
   role: z.enum(["organizer", "judge"]),
   passcode: z.string().min(1).max(200),
+  eventId: z.string().trim().max(120).optional(),
 });
 
 function attachSessionCookie(res: NextResponse, user: SessionUser) {
@@ -57,7 +62,7 @@ export async function GET() {
   const user = await getSessionUser();
   return NextResponse.json({
     role: user?.role ?? "public",
-    user,
+    user: user && { ...user, judgeKey: undefined },
   });
 }
 
@@ -111,6 +116,12 @@ export async function POST(request: Request) {
       passwordHash: hashPassword(regParsed.data.password),
       createdAt: new Date().toISOString(),
     });
+    if (!account) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 }
+      );
+    }
     const sessionUser: SessionUser = {
       id: account.id,
       name: account.name,
@@ -154,11 +165,34 @@ export async function POST(request: Request) {
   // 3. Organizer / Judge passcode login
   const passParsed = passcodeLoginSchema.safeParse(body);
   if (passParsed.success) {
-    const { role, passcode } = passParsed.data;
+    const { role, passcode, eventId } = passParsed.data;
+    if (role === "judge") {
+      // Per-event access code: find the event it belongs to.
+      const candidates = eventId
+        ? [await getHackathonById(eventId)]
+        : (await listHackathons()).hackathons;
+      const given = normalizeJudgeCode(passcode);
+      const event = given.length >= 8
+        ? candidates.find((h) => h?.judgeCode && timingSafeEqualStr(given, normalizeJudgeCode(h.judgeCode)))
+        : undefined;
+      if (event?.judgeCode) {
+        const sessionUser: SessionUser = {
+          id: `pass-judge-${crypto.randomUUID()}`,
+          name: "Judge",
+          email: "judge@judgr.local",
+          role: "judge",
+          eventId: event.id,
+          judgeKey: judgeCodeKey(event.judgeCode),
+        };
+        const res = NextResponse.json({ role, user: sessionUser, eventId: event.id });
+        res.cookies.set("judgr_event", event.id, { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" });
+        return attachSessionCookie(res, sessionUser);
+      }
+    }
     const expected =
       role === "organizer" ? getOrganizerPasscode() : getJudgePasscode();
     if (!expected || !timingSafeEqualStr(passcode, expected)) {
-      return NextResponse.json({ error: "Invalid passcode" }, { status: 401 });
+      return NextResponse.json({ error: role === "judge" ? "Invalid judge access code" : "Invalid passcode" }, { status: 401 });
     }
     const sessionUser: SessionUser = {
       id: role === "judge" ? `pass-judge-${crypto.randomUUID()}` : `pass-${role}`,
