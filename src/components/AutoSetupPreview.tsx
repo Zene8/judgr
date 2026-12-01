@@ -59,27 +59,27 @@ export function AutoSetupPreview({
   return (
     <div className="max-h-96 space-y-3 overflow-y-auto">
       {provider === "heuristic" && (
-        <p className="rounded-md bg-[#fff4ed] p-2 text-[#0a0a0a]">
+        <p className="rounded-md bg-brand-tint p-2 text-ink">
           The AI model was unavailable, so this draft comes from basic text
           matching. Check it carefully.
         </p>
       )}
-      <p className="text-[#525252]">{draft.tagline}</p>
+      <p className="text-muted">{draft.tagline}</p>
       <dl className="space-y-2">
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt className="font-semibold text-[#0a0a0a]">{label}</dt>
-            <dd className="whitespace-pre-line text-[#525252]">{value}</dd>
+            <dt className="font-semibold text-ink">{label}</dt>
+            <dd className="whitespace-pre-line text-muted">{value}</dd>
           </div>
         ))}
         <div>
-          <dt className="font-semibold text-[#0a0a0a]">Challenges</dt>
+          <dt className="font-semibold text-ink">Challenges</dt>
           {(draft.challenges ?? []).length === 0 && (
-            <dd className="text-[#525252]">None</dd>
+            <dd className="text-muted">None</dd>
           )}
           {(draft.challenges ?? []).map((c) => (
-            <dd key={c.id} className="mt-1 border-l-2 border-[#ff5400] pl-2 text-[#525252]">
-              <span className="font-medium text-[#0a0a0a]">{c.name}</span>
+            <dd key={c.id} className="mt-1 border-l-2 border-brand pl-2 text-muted">
+              <span className="font-medium text-ink">{c.name}</span>
               {c.prize && <span> • Prize: {c.prize}</span>}
               {c.description && <p>{c.description}</p>}
               <p>{c.criteria.length ? rubric(c.criteria) : "Ranked by overall score"}</p>

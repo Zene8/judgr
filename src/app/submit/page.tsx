@@ -76,7 +76,7 @@ function FileInput({
         required={required && files.length === 0}
         multiple={multiple}
         onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
-        className="w-full rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs text-[#525252] file:mr-3 file:rounded-md file:border-0 file:bg-[#fff4ed] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#ff4800]"
+        className="w-full rounded-md border border-line bg-white px-3 py-2 text-xs text-muted file:mr-3 file:rounded-md file:border-0 file:bg-brand-tint file:px-3 file:py-1 file:text-xs file:font-semibold file:text-brand-hover"
       />
       {files.length > 0 && (
         <div className="mt-1 flex flex-wrap items-baseline gap-2 text-xs">
@@ -88,7 +88,7 @@ function FileInput({
           }}>Remove</button>
         </div>
       )}
-      <p className="mt-1 text-[11px] text-[#525252]">
+      <p className="mt-1 text-[11px] text-muted">
         {acceptAttribute(kind).replace(/,/g, ", ")} · max {maxMegabytes(kind)} MB{multiple ? " each" : ""}
       </p>
     </>
@@ -123,7 +123,7 @@ interface ProjectDraft {
 
 export default function SubmitPage() {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse bg-[#fafafa]" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse bg-subtle" />}>
       <SubmitForEvent />
     </Suspense>
   );
@@ -239,16 +239,16 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
   }, [eventParam]);
 
   if (loading) {
-    return <div className="h-96 animate-pulse bg-[#fafafa]" />;
+    return <div className="h-96 animate-pulse bg-subtle" />;
   }
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-lg rounded-md border border-[#e5e5e5] bg-white p-8 text-center">
-        <h1 className="text-lg font-bold text-[#0a0a0a]">
+      <div className="mx-auto max-w-lg rounded-md border border-line bg-white p-8 text-center">
+        <h1 className="text-3xl font-display font-normal tracking-tight text-ink">
           Hackathon Not Found
         </h1>
-        <p className="mt-2 text-sm text-[#525252]">
+        <p className="mt-2 text-sm text-muted">
           This submission link does not match an active hackathon. Double-check
           the link from your organizer.
         </p>
@@ -258,11 +258,11 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
   if (!hackathon) {
     return (
-      <div className="mx-auto max-w-lg rounded-md border border-[#e5e5e5] bg-white p-8 text-center">
-        <h1 className="text-lg font-bold text-[#0a0a0a]">
+      <div className="mx-auto max-w-lg rounded-md border border-line bg-white p-8 text-center">
+        <h1 className="text-3xl font-display font-normal tracking-tight text-ink">
           Submissions Not Open Yet
         </h1>
-        <p className="mt-2 text-sm text-[#525252]">
+        <p className="mt-2 text-sm text-muted">
           An organizer needs to create an active hackathon first.
         </p>
       </div>
@@ -410,37 +410,37 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
   }
 
   const inputCls =
-    "w-full rounded-md border border-[#e5e5e5] bg-white px-3.5 py-2 text-sm text-[#0a0a0a] placeholder-neutral-400 focus:border-[#ff5400] focus:outline-none";
+    "w-full rounded-md border border-line bg-white px-3.5 py-2 text-sm text-ink placeholder-neutral-400 focus:border-brand focus:outline-none";
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       {/* Distraction-free step indicator */}
       <div className="flex items-center gap-2 font-mono text-xs">
-        <span className="rounded-md bg-[#ff5400] px-2.5 py-1 font-semibold text-white">
+        <span className="rounded-md bg-brand px-2.5 py-1 font-semibold text-white">
           01 Details
         </span>
-        <span className="text-[#525252]">→</span>
-        <span className="rounded-md border border-[#e5e5e5] px-2.5 py-1 text-[#525252]">
+        <span className="text-muted">→</span>
+        <span className="rounded-md border border-line px-2.5 py-1 text-muted">
           02 AI Review
         </span>
       </div>
 
-      <div className="space-y-2 border-b border-[#e5e5e5] pb-4">
+      <div className="space-y-2 border-b border-line pb-4">
         <Link href="/submit" className="text-sm font-semibold underline">All Hackathons</Link>
-        <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+        <h1 className="text-4xl font-display font-normal tracking-tight text-ink">
           Submit to {hackathon.title}
         </h1>
-        <p className="mt-1 text-sm text-[#525252]">{hackathon.tagline}</p>
+        <p className="mt-1 text-sm text-muted">{hackathon.tagline}</p>
         {hackathon.endsAt && Number.isFinite(endsAtMs) && (
-          <p className="mt-2 font-mono text-xs text-[#525252]">
+          <p className="mt-2 font-mono text-xs text-muted">
             Deadline (UTC): {new Date(endsAtMs).toUTCString()}
           </p>
         )}
       </div>
 
       {submissionsClosed && (
-        <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] p-4 text-xs text-[#0a0a0a]">
-          <span className="font-semibold text-[#ff4800]">
+        <div className="rounded-md border border-brand-hover bg-brand-tint p-4 text-xs text-ink">
+          <span className="font-semibold text-brand-hover">
             Submissions are currently closed.
           </span>{" "}
           {endTimeMissing
@@ -452,17 +452,17 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
       )}
 
       {needsAccount && !submissionsClosed && (
-        <div className="flex flex-col gap-3 rounded-md border border-[#ff5400] bg-[#fff4ed] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-xs text-[#0a0a0a]">
+        <div className="flex flex-col gap-3 rounded-md border border-brand bg-brand-tint p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-xs text-ink">
             <p className="font-semibold">Sign in to submit your project</p>
-            <p className="mt-0.5 text-[#525252]">
+            <p className="mt-0.5 text-muted">
               Create a free participant account or sign in—you&apos;ll be
               brought right back to {hackathon.title}.
             </p>
           </div>
           <Link
             href={loginHref}
-            className="shrink-0 rounded-md bg-[#ff5400] px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#ff4800]"
+            className="shrink-0 rounded-md bg-brand px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-brand-hover"
           >
             Sign in / Register
           </Link>
@@ -470,15 +470,15 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        <section className="space-y-5 rounded-md border border-[#e5e5e5] bg-white p-6">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+        <section className="space-y-5 rounded-md border border-line bg-white p-6">
+          <h2 className="text-sm font-semibold text-ink">
             Project & Team
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
-                Project Title <span className="text-[#ff4800]">*</span>
+              <label className="mb-1.5 block text-xs font-medium text-ink">
+                Project Title <span className="text-brand-hover">*</span>
               </label>
               <input
                 type="text"
@@ -490,10 +490,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1.5 block text-xs font-medium text-ink">
                 Team Name{" "}
                 {req.standardInfo === "required" && (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 )}
               </label>
               <input
@@ -508,10 +508,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+            <label className="mb-1.5 block text-xs font-medium text-ink">
               Tagline{" "}
               {req.standardInfo === "required" && (
-                <span className="text-[#ff4800]">*</span>
+                <span className="text-brand-hover">*</span>
               )}
             </label>
             <input
@@ -526,10 +526,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#0a0a0a]">
+              <label className="text-xs font-medium text-ink">
                 Team Members{" "}
                 {req.standardInfo === "required" && (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 )}
               </label>
               <button
@@ -537,7 +537,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                 onClick={() =>
                   setRoster((prev) => [...prev, { name: "", email: "" }])
                 }
-                className="text-xs font-semibold text-[#ff5400] hover:underline"
+                className="text-xs font-semibold text-brand hover:underline"
               >
                 + Add member
               </button>
@@ -573,7 +573,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                   onClick={() =>
                     setRoster((prev) => prev.filter((_, i) => i !== idx))
                   }
-                  className="rounded-md border border-[#e5e5e5] px-2 py-2 text-xs text-[#525252] hover:border-[#ff4800] hover:text-[#ff4800] disabled:opacity-30 sm:col-span-1"
+                  className="rounded-md border border-line px-2 py-2 text-xs text-muted hover:border-brand-hover hover:text-brand-hover disabled:opacity-30 sm:col-span-1"
                 >
                   ×
                 </button>
@@ -583,8 +583,8 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
-                Contact Email <span className="text-[#ff4800]">*</span>
+              <label className="mb-1.5 block text-xs font-medium text-ink">
+                Contact Email <span className="text-brand-hover">*</span>
               </label>
               <input
                 type="email"
@@ -596,7 +596,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1.5 block text-xs font-medium text-ink">
                 Tech Stack (comma-separated)
               </label>
               <input
@@ -611,12 +611,12 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
           {hackathon.platformConfig.enabled && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1.5 block text-xs font-medium text-ink">
                 {hackathon.platformConfig.label}{" "}
                 {hackathon.platformConfig.required ? (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 ) : (
-                  <span className="text-[#525252]">(Optional)</span>
+                  <span className="text-muted">(Optional)</span>
                 )}
               </label>
               <select
@@ -638,14 +638,14 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           )}
         </section>
 
-        {hackathon.briefUrl && <a className="block text-sm text-[#c43d00] underline" href={hackathon.briefUrl} target="_blank" rel="noreferrer">Read the main challenge brief</a>}
+        {hackathon.briefUrl && <a className="block text-sm text-brand-deep underline" href={hackathon.briefUrl} target="_blank" rel="noreferrer">Read the main challenge brief</a>}
         {(hackathon.challenges ?? []).length > 0 && (
-          <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-white p-6">
+          <section className="space-y-3 rounded-md border border-line bg-white p-6">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+              <h2 className="text-sm font-semibold text-ink">
                 Challenges
               </h2>
-              <p className="mt-1 text-xs text-[#525252]">
+              <p className="mt-1 text-xs text-muted">
                 Optional. Select every challenge you want this project judged
                 for. All projects also compete overall.
               </p>
@@ -653,7 +653,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
             {(hackathon.challenges ?? []).map((c) => (
               <label
                 key={c.id}
-                className="flex cursor-pointer items-start gap-3 rounded-md border border-[#e5e5e5] p-3 hover:border-[#ff5400]"
+                className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3 hover:border-brand"
               >
                 <input
                   type="checkbox"
@@ -665,25 +665,25 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                         : prev.filter((x) => x !== c.id)
                     )
                   }
-                  className="mt-1 accent-[#ff5400]"
+                  className="mt-1 accent-brand"
                 />
                 <span className="space-y-1">
-                  <span className="block text-sm font-semibold text-[#0a0a0a]">
+                  <span className="block text-sm font-semibold text-ink">
                     {c.name}
                   </span>
                   {c.description && (
-                    <span className="block text-xs text-[#525252]">
+                    <span className="block text-xs text-muted">
                       {c.description}
                     </span>
                   )}
-                  {c.briefUrl && <a className="block text-sm text-[#c43d00] underline" href={c.briefUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Read challenge brief</a>}
+                  {c.briefUrl && <a className="block text-sm text-brand-deep underline" href={c.briefUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Read challenge brief</a>}
                   {c.prize && (
-                    <span className="block text-xs font-medium text-[#ff5400]">
+                    <span className="block text-xs font-medium text-brand">
                       Prize: {c.prize}
                     </span>
                   )}
                   {c.criteria.length > 0 && (
-                    <span className="block text-[11px] text-[#525252]">
+                    <span className="block text-[11px] text-muted">
                       Judged on:{" "}
                       {c.criteria
                         .map((x) => `${x.name} ${x.weight}%`)
@@ -696,17 +696,17 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           </section>
         )}
 
-        <section className="space-y-5 rounded-md border border-[#e5e5e5] bg-white p-6">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+        <section className="space-y-5 rounded-md border border-line bg-white p-6">
+          <h2 className="text-sm font-semibold text-ink">
             Artifacts & Write-Up
           </h2>
 
           {req.codeRepo !== "disabled" && (
             <fieldset>
-              <legend className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <legend className="mb-1.5 block text-xs font-medium text-ink">
                 Source Code{" "}
                 {req.codeRepo === "required" && (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 )}
               </legend>
               <div className="mb-2 flex gap-2">
@@ -718,8 +718,8 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                     onClick={() => setCodeMode(mode)}
                     className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
                       codeMode === mode
-                        ? "border-[#ff5400] bg-[#fff4ed] text-[#ff4800]"
-                        : "border-[#e5e5e5] text-[#525252]"
+                        ? "border-brand bg-brand-tint text-brand-hover"
+                        : "border-line text-muted"
                     }`}
                   >
                     {mode === "zip" ? "Upload .zip" : "Public GitHub link"}
@@ -753,10 +753,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           <div className="grid gap-4 sm:grid-cols-2">
             {req.demoVideo !== "disabled" && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+                <label className="mb-1.5 block text-xs font-medium text-ink">
                   Demo Video{" "}
                   {req.demoVideo === "required" && (
-                    <span className="text-[#ff4800]">*</span>
+                    <span className="text-brand-hover">*</span>
                   )}
                 </label>
                 <FileInput
@@ -772,10 +772,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
           {req.presentation !== "disabled" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1.5 block text-xs font-medium text-ink">
                 Presentation / Slides{" "}
                 {req.presentation === "required" && (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 )}
               </label>
               <FileInput
@@ -790,10 +790,10 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
           {req.photos !== "disabled" && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1.5 block text-xs font-medium text-ink">
                 Photos (up to {MAX_PHOTOS}){" "}
                 {req.photos === "required" && (
-                  <span className="text-[#ff4800]">*</span>
+                  <span className="text-brand-hover">*</span>
                 )}
               </label>
               <FileInput
@@ -810,22 +810,22 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
           {req.markdownBlurb !== "disabled" && (
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-xs font-medium text-[#0a0a0a]">
+                <label className="text-xs font-medium text-ink">
                   Markdown Blurb{" "}
                   {req.markdownBlurb === "required" && (
-                    <span className="text-[#ff4800]">*</span>
+                    <span className="text-brand-hover">*</span>
                   )}
                 </label>
                 <button
                   type="button"
                   onClick={() => setPreviewMd((v) => !v)}
-                  className="text-xs font-semibold text-[#ff5400] hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   {previewMd ? "Edit" : "Preview"}
                 </button>
               </div>
               {previewMd ? (
-                <div className="min-h-40 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-4">
+                <div className="min-h-40 rounded-md border border-line bg-subtle p-4">
                   <MarkdownView content={markdownBlurb} />
                 </div>
               ) : (
@@ -842,14 +842,14 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
         </section>
 
         {(hackathon.customFields ?? []).length > 0 && (
-          <section className="space-y-5 rounded-md border border-[#e5e5e5] bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+          <section className="space-y-5 rounded-md border border-line bg-white p-6">
+            <h2 className="text-sm font-semibold text-ink">
               Additional Organizer Questions
             </h2>
             {(hackathon.customFields ?? []).map((cf) => (
               <div key={cf.id}>
                 {cf.type === "checkbox" ? (
-                  <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#0a0a0a]">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
                     <input
                       type="checkbox"
                       required={cf.required}
@@ -860,18 +860,18 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
                           [cf.id]: e.target.checked,
                         }))
                       }
-                      className="h-4 w-4 accent-[#ff5400]"
+                      className="h-4 w-4 accent-brand"
                     />
                     <span>
                       {cf.label}{" "}
-                      {cf.required && <span className="text-[#ff4800]">*</span>}
+                      {cf.required && <span className="text-brand-hover">*</span>}
                     </span>
                   </label>
                 ) : (
                   <>
-                    <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+                    <label className="mb-1.5 block text-xs font-medium text-ink">
                       {cf.label}{" "}
-                      {cf.required && <span className="text-[#ff4800]">*</span>}
+                      {cf.required && <span className="text-brand-hover">*</span>}
                     </label>
                     {cf.type === "long_text" ? (
                       <textarea
@@ -934,12 +934,12 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
 
         <label className="flex items-start gap-3 text-xs"><input type="checkbox" checked={publicDisplay} onChange={(e) => setPublicDisplay(e.target.checked)} /> Show this project in the public gallery.</label>
         <label className="flex items-start gap-3 text-xs"><input type="checkbox" checked={retainAfterEvent} onChange={(e) => setRetainAfterEvent(e.target.checked)} /> Keep this team submission after the 24-hour deletion period. Contact the organizer to change this choice.</label>
-        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-4 text-xs text-[#525252]">
+        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-line bg-subtle p-4 text-xs text-muted">
           <input
             type="checkbox"
             checked={dataConsentAccepted}
             onChange={(e) => setDataConsentAccepted(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#ff5400]"
+            className="mt-0.5 h-4 w-4 accent-brand"
           />
           <span>
             I agree to the processing described in the <Link href="/privacy" className="underline">privacy notice</Link>. AI services may process submission content for judging. Please share the notice with team members before providing their information; do not include sensitive personal information.
@@ -947,7 +947,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
         </label>
 
         {error && (
-          <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] p-3 text-xs text-[#ff4800]">
+          <div className="rounded-md border border-brand-hover bg-brand-tint p-3 text-xs text-brand-hover">
             {error}
           </div>
         )}
@@ -958,11 +958,11 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
               type="button"
               disabled={savingDraft || submitting}
               onClick={handleSaveDraft}
-              className="rounded-md border border-[#e5e5e5] bg-white px-5 py-3 text-xs font-semibold disabled:opacity-50"
+              className="rounded-md border border-line bg-white px-5 py-3 text-xs font-semibold disabled:opacity-50"
             >
               {savingDraft ? "Saving?" : "Save Draft"}
             </button>
-            <p role="status" className="text-xs text-[#525252]">
+            <p role="status" className="text-xs text-muted">
               {draftMessage || "Drafts stay in this browser until you submit."}
             </p>
           </div>
@@ -970,7 +970,7 @@ function SubmitContent({ eventParam }: { eventParam: string | null }) {
         <button
           type="submit"
           disabled={savingDraft || submitting || submissionsClosed || needsAccount}
-          className="w-full rounded-md bg-[#ff5400] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+          className="w-full rounded-md bg-brand px-5 py-3 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
         >
           {submitting
             ? (progress ?? "Submitting...")

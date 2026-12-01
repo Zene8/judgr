@@ -7,11 +7,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Plus,
-  Sparkles,
 } from "lucide-react";
 import { HackathonCard, HackathonCardGrid, type HackathonSummary } from "@/components/HackathonCards";
 import { AutoSetupPreview } from "@/components/AutoSetupPreview";
 import { ChallengeEditor, isChallengeValid } from "@/components/ChallengeEditor";
+import { LaunchChecklist } from "@/components/LaunchChecklist";
 import { SubmissionLinkBox } from "@/components/SubmissionLinkBox";
 import { applyDraft, type AutoSetupDraft } from "@/lib/autosetup";
 import {
@@ -500,26 +500,26 @@ export default function OrganizerPage() {
 
   if (loadError) {
     return (
-      <div className="space-y-3 rounded-md border border-[#e5e5e5] p-6">
+      <div className="space-y-3 rounded-md border border-line p-6">
         <p role="alert" className="text-sm">Could not load the organizer dashboard.</p>
         <button type="button" onClick={() => void loadData()} className="text-sm font-semibold underline">Try again</button>
       </div>
     );
   }
-  if (role === "loading") return <div className="h-64 animate-pulse bg-[#fafafa]" />;
+  if (role === "loading") return <div className="h-64 animate-pulse bg-subtle" />;
   if (role !== "organizer") {
     return (
-      <div className="mx-auto max-w-md space-y-4 rounded-md border border-[#e5e5e5] bg-white p-8 text-center">
-        <h1 className="text-xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+      <div className="mx-auto max-w-md space-y-4 rounded-md border border-line bg-white p-8 text-center">
+        <h1 className="text-3xl font-display font-normal tracking-tight text-ink">
           Organizer Dashboard
         </h1>
-        <p className="text-sm text-[#525252]">
+        <p className="text-sm text-muted">
           Sign in with an organizer account to create hackathons, edit settings,
           and share submission links.
         </p>
         <Link
           href="/login?organizer=1&next=/organizer"
-          className="inline-block rounded-md bg-[#ff5400] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800]"
+          className="inline-block rounded-md bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover"
         >
           Sign in or Create Organizer Account
         </Link>
@@ -528,7 +528,7 @@ export default function OrganizerPage() {
   }
 
   const inputCls =
-    "w-full rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none";
+    "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none";
 
   // ─────────────────────────────────────────────────────────────
   // VIEW 1: CREATE NEW HACKATHON
@@ -536,7 +536,7 @@ export default function OrganizerPage() {
   if (view === "create") {
     return (
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 border-b border-[#e5e5e5] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <button
               type="button"
@@ -545,15 +545,15 @@ export default function OrganizerPage() {
                 setError(null);
                 setMessage(null);
               }}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#525252] hover:text-[#0a0a0a]"
+              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Dashboard
             </button>
-            <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+            <h1 className="text-4xl font-display font-normal tracking-tight text-ink">
               Create New Hackathon
             </h1>
-            <p className="mt-1 text-sm text-[#525252]">
+            <p className="mt-1 text-sm text-muted">
               Set up the basics manually or generate the full rubric and
               challenges from a brief.
             </p>
@@ -561,7 +561,7 @@ export default function OrganizerPage() {
         </div>
 
         {error && (
-          <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] p-3 text-xs text-[#ff4800]">
+          <div className="rounded-md border border-brand-hover bg-brand-tint p-3 text-xs text-brand-hover">
             {error}
           </div>
         )}
@@ -570,21 +570,21 @@ export default function OrganizerPage() {
           {/* Manual Create */}
           <form
             onSubmit={handleCreateHackathon}
-            className="space-y-4 rounded-md border border-[#e5e5e5] bg-white p-6 lg:col-span-7"
+            className="space-y-4 rounded-md border border-line bg-white p-6 lg:col-span-7"
           >
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+              <h2 className="text-sm font-semibold text-ink">
                 Quick Setup
               </h2>
-              <p className="mt-1 text-xs text-[#525252]">
+              <p className="mt-1 text-xs text-muted">
                 You can edit rubric weights, submission requirements, custom
                 questions, and challenges right after creating.
               </p>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
-                Hackathon Name <span className="text-[#ff4800]">*</span>
+              <label className="mb-1 block text-xs font-medium text-ink">
+                Hackathon Name <span className="text-brand-hover">*</span>
               </label>
               <input
                 type="text"
@@ -597,8 +597,8 @@ export default function OrganizerPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
-                Tagline <span className="text-[#ff4800]">*</span>
+              <label className="mb-1 block text-xs font-medium text-ink">
+                Tagline <span className="text-brand-hover">*</span>
               </label>
               <input
                 type="text"
@@ -613,7 +613,7 @@ export default function OrganizerPage() {
             <div>
               <label
                 htmlFor="new-ends-at"
-                className="mb-1 block text-xs font-medium text-[#0a0a0a]"
+                className="mb-1 block text-xs font-medium text-ink"
               >
                 Submission Deadline / End Time (UTC)
               </label>
@@ -624,14 +624,14 @@ export default function OrganizerPage() {
                 onChange={(e) => setNewEndsAt(e.target.value)}
                 className={inputCls}
               />
-              <p className="mt-1 text-xs text-[#525252]">
+              <p className="mt-1 text-xs text-muted">
                 Setting an end time now opens your submission link immediately.
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                <label className="mb-1 block text-xs font-medium text-ink">
                   Prizes (optional)
                 </label>
                 <textarea
@@ -643,7 +643,7 @@ export default function OrganizerPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                <label className="mb-1 block text-xs font-medium text-ink">
                   Rules (optional)
                 </label>
                 <textarea
@@ -657,7 +657,7 @@ export default function OrganizerPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Description (optional)
               </label>
               <textarea
@@ -669,12 +669,12 @@ export default function OrganizerPage() {
               />
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3.5 py-2.5 text-xs font-semibold text-[#0a0a0a]">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-line bg-subtle px-3.5 py-2.5 text-xs font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={newPromoted}
                 onChange={(e) => setNewPromoted(e.target.checked)}
-                className="h-4 w-4 accent-[#ff5400]"
+                className="h-4 w-4 accent-brand"
               />
               <span>
                 Feature / Promote at the top of the Hackathon Hub
@@ -685,14 +685,14 @@ export default function OrganizerPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="rounded-md bg-[#ff5400] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+                className="rounded-md bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {creating ? "Creating..." : "Create Hackathon & Get Link"}
               </button>
               <button
                 type="button"
                 onClick={() => setView("dashboard")}
-                className="rounded-md border border-[#e5e5e5] bg-white px-4 py-2.5 text-xs font-semibold text-[#525252] hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
+                className="rounded-md border border-line bg-white px-4 py-2.5 text-xs font-semibold text-muted hover:border-ink hover:text-ink"
               >
                 Cancel
               </button>
@@ -700,12 +700,11 @@ export default function OrganizerPage() {
           </form>
 
           {/* AI Auto-Setup Create */}
-          <div className="space-y-4 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-6 lg:col-span-5">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#ff5400]">
-              <Sparkles className="h-3.5 w-3.5" />
-              Or Generate with AI Auto-Setup
+          <div className="space-y-4 rounded-md border border-line bg-subtle p-6 lg:col-span-5">
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-brand">
+              Or start from your event brief
             </div>
-            <p className="text-xs text-[#525252]">
+            <p className="text-xs text-muted">
               Paste your event brief, sponsor challenges, prizes, and judging
               criteria. Judgr will configure the entire hackathon for you.
             </p>
@@ -720,14 +719,14 @@ export default function OrganizerPage() {
               type="button"
               disabled={autoLoading || autoPrompt.trim().length < 10}
               onClick={handleGenerateAutoSetup}
-              className="w-full rounded-md bg-[#0a0a0a] py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff5400] disabled:opacity-40"
+              className="w-full rounded-md bg-ink py-2.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-40"
             >
               {autoLoading ? "Generating Setup..." : "Generate Setup with AI"}
             </button>
 
             {autoDraft && (
-              <div className="space-y-3 rounded-md border border-[#ff5400] bg-white p-4 text-xs">
-                <div className="font-bold text-[#0a0a0a]">
+              <div className="space-y-3 rounded-md border border-brand bg-white p-4 text-xs">
+                <div className="font-bold text-ink">
                   Draft: {autoDraft.title}
                 </div>
                 <AutoSetupPreview draft={autoDraft} provider={autoProvider} />
@@ -736,14 +735,14 @@ export default function OrganizerPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => handleApproveAutoSetup(true)}
-                    className="rounded-md bg-[#ff5400] px-4 py-2 text-xs font-semibold text-white hover:bg-[#ff4800] disabled:opacity-50"
+                    className="rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                   >
                     {saving ? "Creating..." : "Approve & Create"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setAutoDraft(null)}
-                    className="rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs text-[#525252]"
+                    className="rounded-md border border-line bg-white px-3 py-2 text-xs text-muted"
                   >
                     Discard
                   </button>
@@ -763,7 +762,7 @@ export default function OrganizerPage() {
     return (
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-extrabold tracking-tight">Organizer Dashboard</h1>
+          <h1 className="text-4xl font-display font-normal tracking-tight">Organizer Dashboard</h1>
           <button
             type="button"
             onClick={() => {
@@ -773,7 +772,7 @@ export default function OrganizerPage() {
               setNewEndsAt(defaultEndDateTimeUtc());
               setView("create");
             }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#ff5400] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#ff4800]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-hover"
           >
             <Plus className="h-4 w-4" />
             Create New Hackathon
@@ -807,6 +806,23 @@ export default function OrganizerPage() {
   ).length;
   const needsJudgingCount = submissions.length - judgedCount;
 
+  const checklist = [
+    { id: "details", label: "Describe your event", hint: "Add a tagline so teams know what they are building.", done: Boolean(config.tagline?.trim()), target: "event-tagline" },
+    { id: "deadline", label: "Set a submission deadline", hint: "Teams see a countdown, and data is purged after the event ends.", done: Boolean(config.endsAt), target: "ends-at" },
+    { id: "rubric", label: "Set judging criteria", hint: "Add criteria whose weights add up to 100%.", done: config.criteria.length > 0 && totalWeight === 100, target: "rubric" },
+    { id: "judges", label: "Create a judge access code", hint: "Share the judge link and code with your panel.", done: Boolean(config.judgeCode), target: "judge-access" },
+    { id: "first", label: "Get your first submission", hint: "Share the submission link above with teams.", done: submissions.length > 0 },
+  ];
+
+  function goToSetup(target: string) {
+    setTab("setup");
+    requestAnimationFrame(() => {
+      const el = document.getElementById(target);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+    });
+  }
+
   const filteredSubs = submissions.filter((s) => {
     const isFilteredOut = prefilter.filteredOutIds.has(s.id);
     if (queueFilter === "filtered_out") return isFilteredOut;
@@ -820,7 +836,7 @@ export default function OrganizerPage() {
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col gap-4 border-b border-[#e5e5e5] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <button
             type="button"
@@ -830,16 +846,16 @@ export default function OrganizerPage() {
               setMessage(null);
               void loadData(undefined, undefined, false);
             }}
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#525252] hover:text-[#0a0a0a]"
+            className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             All Hackathons
           </button>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+            <h1 className="text-4xl font-display font-normal tracking-tight text-ink">
               {config.title}
             </h1>
-            <span className="rounded bg-[#fafafa] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#525252]">
+            <span className="rounded bg-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-muted">
               {STAGE_LABELS[config.stage]}
             </span>
           </div>
@@ -849,7 +865,7 @@ export default function OrganizerPage() {
                 aria-label="Switch hackathon"
                 value={config.id}
                 onChange={(e) => handleSelectHackathon(e.target.value, tab)}
-                className="rounded-md border border-[#e5e5e5] bg-[#fafafa] px-2.5 py-1 text-xs font-medium text-[#0a0a0a]"
+                className="rounded-md border border-line bg-subtle px-2.5 py-1 text-xs font-medium text-ink"
               >
                 {hackathons.map((h) => (
                   <option key={h.id} value={h.id}>
@@ -867,7 +883,7 @@ export default function OrganizerPage() {
                 setNewEndsAt(defaultEndDateTimeUtc());
                 setView("create");
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-[#e5e5e5] px-2.5 py-1 text-xs font-semibold text-[#ff5400] hover:border-[#ff5400]"
+              className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-brand hover:border-brand"
             >
               <Plus className="h-3.5 w-3.5" />
               New Hackathon
@@ -889,31 +905,31 @@ export default function OrganizerPage() {
               a.click();
               URL.revokeObjectURL(url);
             }}
-            className="rounded-md border border-[#e5e5e5] bg-white px-3 py-1.5 text-xs font-semibold text-[#0a0a0a] hover:border-[#ff5400]"
+            className="rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand"
           >
-            Export Excel (.CSV)
+            Export CSV
           </button>
           <button
             type="button"
             onClick={() => setTab("setup")}
             className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
               tab === "setup"
-                ? "bg-[#ff5400] text-white"
-                : "border border-[#e5e5e5] text-[#525252]"
+                ? "bg-ink text-paper"
+                : "border border-line text-muted"
             }`}
           >
-            Edit Settings & Rubric
+            Setup
           </button>
           <button
             type="button"
             onClick={() => setTab("queue")}
             className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
               tab === "queue"
-                ? "bg-[#ff5400] text-white"
-                : "border border-[#e5e5e5] text-[#525252]"
+                ? "bg-ink text-paper"
+                : "border border-line text-muted"
             }`}
           >
-            Submissions ({needsJudgingCount} pending)
+            Submissions · {needsJudgingCount} to judge
           </button>
         </div>
       </div>
@@ -925,13 +941,15 @@ export default function OrganizerPage() {
         endsAt={config.endsAt}
       />
 
+      <LaunchChecklist items={checklist} onGo={goToSetup} />
+
       {error && (
-        <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] p-3 text-xs text-[#ff4800]">
+        <div className="rounded-md border border-brand-hover bg-brand-tint p-3 text-xs text-brand-hover">
           {error}
         </div>
       )}
       {message && (
-        <div className="rounded-md border border-[#e5e5e5] bg-[#fff4ed] p-3 text-xs font-medium text-[#0a0a0a]">
+        <div className="rounded-md border border-line bg-brand-tint p-3 text-xs font-medium text-ink">
           {message}
         </div>
       )}
@@ -947,10 +965,10 @@ export default function OrganizerPage() {
         >
           {/* Left 65% (8 cols) */}
           <div className="space-y-6 lg:col-span-8">
-            <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-5">
+            <section className="space-y-3 rounded-md border border-line bg-subtle p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#ff5400]">
-                  AI Auto-Setup from Prompt / Brief
+                <h2 className="text-sm font-semibold text-brand">
+                  Draft setup from your brief
                 </h2>
               </div>
               <textarea
@@ -965,18 +983,18 @@ export default function OrganizerPage() {
                   type="button"
                   disabled={autoLoading || autoPrompt.trim().length < 10}
                   onClick={handleGenerateAutoSetup}
-                  className="rounded-md bg-[#0a0a0a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#ff5400] disabled:opacity-40"
+                  className="rounded-md bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand disabled:opacity-40"
                 >
                   {autoLoading ? "Generating..." : "Auto-Setup Everything"}
                 </button>
               </div>
               {autoDraft && (
-                <div className="space-y-2 rounded-md border border-[#ff5400] bg-white p-4 text-xs">
-                  <div className="font-bold text-[#0a0a0a]">
+                <div className="space-y-2 rounded-md border border-brand bg-white p-4 text-xs">
+                  <div className="font-bold text-ink">
                     Preview: {autoDraft.title}
                   </div>
                   <AutoSetupPreview draft={autoDraft} provider={autoProvider} />
-                  <p className="text-[#525252]">
+                  <p className="text-muted">
                     Applying replaces the settings above. The current stage and
                     winner announcement stay as they are, as do existing
                     challenges and questions if this draft has none.
@@ -985,14 +1003,14 @@ export default function OrganizerPage() {
                     <button
                       type="button"
                       onClick={() => handleApproveAutoSetup(false)}
-                      className="rounded-md bg-[#ff5400] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#ff4800]"
+                      className="rounded-md bg-brand px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover"
                     >
                       Approve & Apply
                     </button>
                     <button
                       type="button"
                       onClick={() => setAutoDraft(null)}
-                      className="rounded-md border border-[#e5e5e5] px-3 py-1.5 text-xs text-[#525252]"
+                      className="rounded-md border border-line px-3 py-1.5 text-xs text-muted"
                     >
                       Discard
                     </button>
@@ -1001,8 +1019,8 @@ export default function OrganizerPage() {
               )}
             </section>
 
-            <section className="space-y-4 rounded-md border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+            <section className="space-y-4 rounded-md border border-line bg-white p-6">
+              <h2 className="text-sm font-semibold text-muted">
                 Stages & Judging Mode
               </h2>
               <details open={config.demoSessionInstructions ? true : undefined}>
@@ -1015,12 +1033,12 @@ export default function OrganizerPage() {
               </details>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]" htmlFor="ends-at">Hackathon end date and time (UTC)</label>
+                  <label className="mb-1 block text-xs font-medium text-ink" htmlFor="ends-at">Hackathon end date and time (UTC)</label>
                   <input id="ends-at" type="datetime-local" value={config.endsAt ? config.endsAt.slice(0, 16) : ""} onChange={(e) => setConfig({ ...config, endsAt: e.target.value ? `${e.target.value}:00.000Z` : null })} className={inputCls} />
-                  <p className="mt-1 text-xs text-[#525252]">Enter the event end time in UTC.</p>
+                  <p className="mt-1 text-xs text-muted">Enter the event end time in UTC.</p>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Title
                   </label>
                   <input
@@ -1033,7 +1051,7 @@ export default function OrganizerPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Active Stage
                   </label>
                   <select
@@ -1053,7 +1071,7 @@ export default function OrganizerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Judging Mode
                   </label>
                   <select
@@ -1081,19 +1099,19 @@ export default function OrganizerPage() {
                   </select>
                 </div>
                 {config.judgingMode === "ai_prefilter" && (
-                  <div className="sm:col-span-2 rounded-md border border-[#ff5400]/30 bg-[#fff4ed] p-4">
+                  <div className="sm:col-span-2 rounded-md border border-brand/30 bg-brand-tint p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="ai-filter-percent"
-                        className="text-xs font-bold text-[#0a0a0a]"
+                        className="text-xs font-bold text-ink"
                       >
                         AI Pre-Filter: Eliminate Bottom{" "}
-                        <span className="font-mono text-[#ff5400]">
+                        <span className="font-mono text-brand">
                           {config.aiFilterBottomPercent ?? 50}%
                         </span>{" "}
                         of Participants
                       </label>
-                      <span className="font-mono text-xs tabular-nums text-[#525252]">
+                      <span className="font-mono text-xs tabular-nums text-muted">
                         Top {100 - (config.aiFilterBottomPercent ?? 50)}% advance
                         to human judges
                       </span>
@@ -1112,7 +1130,7 @@ export default function OrganizerPage() {
                             aiFilterBottomPercent: Number(e.target.value),
                           })
                         }
-                        className="flex-1 accent-[#ff5400]"
+                        className="flex-1 accent-brand"
                       />
                       <input
                         type="number"
@@ -1128,10 +1146,10 @@ export default function OrganizerPage() {
                             ),
                           })
                         }
-                        className="w-20 rounded-md border border-[#e5e5e5] bg-white px-2.5 py-1 text-right font-mono text-xs font-bold tabular-nums text-[#0a0a0a]"
+                        className="w-20 rounded-md border border-line bg-white px-2.5 py-1 text-right font-mono text-xs font-bold tabular-nums text-ink"
                       />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-[#525252]">
+                    <p className="mt-1.5 text-[11px] text-muted">
                       AI evaluates all submissions first, then filters out the
                       lowest-scoring {config.aiFilterBottomPercent ?? 50}% from
                       the human judging queue.
@@ -1139,7 +1157,7 @@ export default function OrganizerPage() {
                   </div>
                 )}
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Required Judges / Project
                   </label>
                   <input
@@ -1157,26 +1175,26 @@ export default function OrganizerPage() {
                   />
                 </div>
               </div>
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3.5 py-2.5 text-xs font-semibold text-[#0a0a0a]">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-line bg-subtle px-3.5 py-2.5 text-xs font-semibold text-ink">
                 <input
                   type="checkbox"
                   checked={Boolean(config.promoted)}
                   onChange={(e) =>
                     setConfig({ ...config, promoted: e.target.checked })
                   }
-                  className="h-4 w-4 accent-[#ff5400]"
+                  className="h-4 w-4 accent-brand"
                 />
                 <span>
-                  Featured / Promoted Hackathon (pin front and center at the top
-                  of the Hackathon Hub)
+                  Feature this hackathon at the top of the Explore page
                 </span>
               </label>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                <label htmlFor="event-tagline" className="mb-1 block text-xs font-medium text-ink">
                   Tagline
                 </label>
                 <input
+                  id="event-tagline"
                   type="text"
                   value={config.tagline}
                   onChange={(e) =>
@@ -1187,7 +1205,7 @@ export default function OrganizerPage() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Prizes
                   </label>
                   <textarea
@@ -1200,7 +1218,7 @@ export default function OrganizerPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Rules
                   </label>
                   <textarea
@@ -1218,9 +1236,9 @@ export default function OrganizerPage() {
             {/* Submission Field Toggles */}
             <section
               id="rubric-and-requirements"
-              className="space-y-4 rounded-md border border-[#e5e5e5] bg-white p-6"
+              className="space-y-4 rounded-md border border-line bg-white p-6"
             >
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+              <h2 className="text-sm font-semibold text-muted">
                 Submission Field Toggles
               </h2>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -1235,7 +1253,7 @@ export default function OrganizerPage() {
                   ] as const
                 ).map(([key, label]) => (
                   <div key={key}>
-                    <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                    <label className="mb-1 block text-xs font-medium text-ink">
                       {label}
                     </label>
                     <select
@@ -1259,9 +1277,9 @@ export default function OrganizerPage() {
                 ))}
               </div>
 
-              <div className="space-y-4 border-t border-[#e5e5e5] pt-4">
+              <div className="space-y-4 border-t border-line pt-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="flex items-center gap-2 text-xs font-medium text-[#0a0a0a]">
+                  <label className="flex items-center gap-2 text-xs font-medium text-ink">
                     <input
                       type="checkbox"
                       checked={config.platformConfig.enabled}
@@ -1274,7 +1292,7 @@ export default function OrganizerPage() {
                           },
                         })
                       }
-                      className="h-4 w-4 accent-[#ff5400]"
+                      className="h-4 w-4 accent-brand"
                     />
                     Platform Selector
                   </label>
@@ -1290,9 +1308,9 @@ export default function OrganizerPage() {
               </div>
 
               {/* Microsoft Forms-style Custom Submission Fields */}
-              <div className="space-y-3 border-t border-[#e5e5e5] pt-4">
+              <div className="space-y-3 border-t border-line pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+                  <span className="text-sm font-semibold text-muted">
                     Custom Form Fields
                   </span>
                   <button
@@ -1313,7 +1331,7 @@ export default function OrganizerPage() {
                         ],
                       })
                     }
-                    className="rounded-md border border-[#e5e5e5] px-2.5 py-1 text-xs font-semibold text-[#ff5400] hover:border-[#ff5400]"
+                    className="rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-brand hover:border-brand"
                   >
                     + Add Custom Field
                   </button>
@@ -1322,7 +1340,7 @@ export default function OrganizerPage() {
                 {(config.customFields ?? []).map((cf, idx) => (
                   <div
                     key={cf.id}
-                    className="grid gap-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-3 sm:grid-cols-12"
+                    className="grid gap-2 rounded-md border border-line bg-subtle p-3 sm:grid-cols-12"
                   >
                     <input
                       type="text"
@@ -1354,7 +1372,7 @@ export default function OrganizerPage() {
                       <option value="select">Dropdown Choice</option>
                       <option value="checkbox">Checkbox</option>
                     </select>
-                    <label className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#0a0a0a] sm:col-span-2">
+                    <label className="flex items-center justify-center gap-1.5 text-xs font-medium text-ink sm:col-span-2">
                       <input
                         type="checkbox"
                         checked={cf.required}
@@ -1363,7 +1381,7 @@ export default function OrganizerPage() {
                           next[idx] = { ...cf, required: e.target.checked };
                           setConfig({ ...config, customFields: next });
                         }}
-                        className="h-4 w-4 accent-[#ff5400]"
+                        className="h-4 w-4 accent-brand"
                       />
                       Req
                     </label>
@@ -1377,7 +1395,7 @@ export default function OrganizerPage() {
                           ),
                         })
                       }
-                      className="rounded-md border border-[#e5e5e5] bg-white text-xs text-[#525252] hover:border-[#ff4800] hover:text-[#ff4800] sm:col-span-1"
+                      className="rounded-md border border-line bg-white text-xs text-muted hover:border-brand-hover hover:text-brand-hover sm:col-span-1"
                     >
                       ×
                     </button>
@@ -1406,8 +1424,8 @@ export default function OrganizerPage() {
             </section>
 
             {/* AI Scan Switches */}
-            <section className="space-y-4 rounded-md border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+            <section className="space-y-4 rounded-md border border-line bg-white p-6">
+              <h2 className="text-sm font-semibold text-muted">
                 AI Scan Switches & Global Prompt
               </h2>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -1423,7 +1441,7 @@ export default function OrganizerPage() {
                 ).map(([key, label]) => (
                   <label
                     key={key}
-                    className="flex items-center gap-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 text-xs font-medium text-[#0a0a0a]"
+                    className="flex items-center gap-2 rounded-md border border-line bg-subtle px-3 py-2 text-xs font-medium text-ink"
                   >
                     <input
                       type="checkbox"
@@ -1437,7 +1455,7 @@ export default function OrganizerPage() {
                           },
                         })
                       }
-                      className="h-4 w-4 accent-[#ff5400]"
+                      className="h-4 w-4 accent-brand"
                     />
                     {label}
                   </label>
@@ -1455,33 +1473,33 @@ export default function OrganizerPage() {
             </section>
 
             {/* Judge access */}
-            <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+            <section id="judge-access" className="scroll-mt-24 space-y-3 rounded-md border border-line bg-white p-6">
+              <h2 className="text-sm font-semibold text-muted">
                 Judge Access
               </h2>
-              <p className="text-xs text-[#525252]">
+              <p className="text-xs text-muted">
                 Share this link and code with your judges. The code only opens this hackathon.
               </p>
               {config.judgeCode ? (
-                <div className="space-y-2 rounded-md border border-[#e5e5e5] bg-[#fff4ed] p-3 text-xs">
+                <div className="space-y-2 rounded-md border border-line bg-brand-tint p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <code className="truncate font-mono text-[#0a0a0a]">
+                    <code className="truncate font-mono text-ink">
                       {typeof window !== "undefined" ? window.location.origin : ""}/judge?event={config.id}
                     </code>
                     <button
                       type="button"
                       onClick={() => navigator.clipboard.writeText(`${window.location.origin}/judge?event=${encodeURIComponent(config.id)}`)}
-                      className="shrink-0 font-semibold text-[#ff5400] hover:underline"
+                      className="shrink-0 font-semibold text-brand hover:underline"
                     >
                       Copy link
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <code className="font-mono text-sm font-bold tracking-wider text-[#0a0a0a]">{config.judgeCode}</code>
+                    <code className="font-mono text-sm font-bold tracking-wider text-ink">{config.judgeCode}</code>
                     <button
                       type="button"
                       onClick={() => navigator.clipboard.writeText(config.judgeCode ?? "")}
-                      className="shrink-0 font-semibold text-[#ff5400] hover:underline"
+                      className="shrink-0 font-semibold text-brand hover:underline"
                     >
                       Copy code
                     </button>
@@ -1491,15 +1509,15 @@ export default function OrganizerPage() {
               <button
                 type="button"
                 onClick={handleRotateJudgeCode}
-                className="rounded-md border border-[#e5e5e5] px-4 py-2 text-xs font-semibold text-[#0a0a0a] hover:border-[#ff5400]"
+                className="rounded-md border border-line px-4 py-2 text-xs font-semibold text-ink hover:border-brand"
               >
                 {config.judgeCode ? "Generate new code" : "Create judge code"}
               </button>
             </section>
 
             {/* Co-Organizers & Invites */}
-            <section className="space-y-4 rounded-md border border-[#e5e5e5] bg-white p-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+            <section className="space-y-4 rounded-md border border-line bg-white p-6">
+              <h2 className="text-sm font-semibold text-muted">
                 Co-Organizers & Invites
               </h2>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -1514,38 +1532,38 @@ export default function OrganizerPage() {
                   type="button"
                   onClick={handleInviteOrganizer}
                   disabled={!inviteEmail.trim()}
-                  className="shrink-0 rounded-md bg-[#0a0a0a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#ff5400] disabled:opacity-40"
+                  className="shrink-0 rounded-md bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand disabled:opacity-40"
                 >
                   Generate Invite Link
                 </button>
               </div>
               {lastInviteLink && (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-[#e5e5e5] bg-[#fff4ed] p-3 text-xs">
-                  <code className="truncate font-mono text-[#0a0a0a]">
+                <div className="flex items-center justify-between gap-2 rounded-md border border-line bg-brand-tint p-3 text-xs">
+                  <code className="truncate font-mono text-ink">
                     {lastInviteLink}
                   </code>
                   <button
                     type="button"
                     onClick={() => navigator.clipboard.writeText(lastInviteLink)}
-                    className="shrink-0 font-semibold text-[#ff5400] hover:underline"
+                    className="shrink-0 font-semibold text-brand hover:underline"
                   >
                     Copy
                   </button>
                 </div>
               )}
               {(config.invites ?? []).length > 0 && (
-                <div className="divide-y divide-[#e5e5e5] border-t border-[#e5e5e5] pt-2 text-xs">
+                <div className="divide-y divide-line border-t border-line pt-2 text-xs">
                   {(config.invites ?? []).map((inv) => (
                     <div
                       key={inv.code}
                       className="flex items-center justify-between py-2"
                     >
-                      <span className="text-[#0a0a0a]">{inv.email}</span>
+                      <span className="text-ink">{inv.email}</span>
                       <span
                         className={`font-mono text-[11px] font-semibold uppercase ${
                           inv.status === "accepted"
-                            ? "text-[#ff5400]"
-                            : "text-[#525252]"
+                            ? "text-brand"
+                            : "text-muted"
                         }`}
                       >
                         {inv.status}
@@ -1567,14 +1585,14 @@ export default function OrganizerPage() {
 
           {/* Right 35% (4 cols) Sticky Rubric Weight Calculator */}
           <div className="lg:col-span-4">
-            <div className="sticky top-20 space-y-4 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-6">
-              <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+            <div id="rubric" className="sticky top-20 scroll-mt-24 space-y-4 rounded-md border border-line bg-subtle p-6">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <h2 className="text-sm font-semibold text-ink">
                   Rubric Weights
                 </h2>
                 <span
                   className={`font-mono text-base font-bold tabular-nums ${
-                    totalWeight === 100 ? "text-[#ff5400]" : "text-[#ff4800]"
+                    totalWeight === 100 ? "text-brand" : "text-brand-hover"
                   }`}
                 >
                   {totalWeight}%
@@ -1585,7 +1603,7 @@ export default function OrganizerPage() {
                 {config.criteria.map((c, idx) => (
                   <div
                     key={c.id}
-                    className="space-y-2 rounded-md border border-[#e5e5e5] bg-white p-3"
+                    className="space-y-2 rounded-md border border-line bg-white p-3"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -1596,7 +1614,7 @@ export default function OrganizerPage() {
                           next[idx] = { ...c, name: e.target.value };
                           setConfig({ ...config, criteria: next });
                         }}
-                        className="flex-1 border-b border-[#e5e5e5] pb-1 text-xs font-semibold text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none"
+                        className="flex-1 border-b border-line pb-1 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
                       />
                       <input
                         type="number"
@@ -1608,7 +1626,7 @@ export default function OrganizerPage() {
                           next[idx] = { ...c, weight: Number(e.target.value) };
                           setConfig({ ...config, criteria: next });
                         }}
-                        className="w-14 rounded-md border border-[#e5e5e5] px-2 py-1 text-right font-mono text-xs font-bold tabular-nums text-[#ff5400]"
+                        className="w-14 rounded-md border border-line px-2 py-1 text-right font-mono text-xs font-bold tabular-nums text-brand"
                       />
                       <button
                         type="button"
@@ -1619,7 +1637,7 @@ export default function OrganizerPage() {
                             criteria: config.criteria.filter((_, i) => i !== idx),
                           })
                         }
-                        className="text-xs text-[#525252] hover:text-[#ff4800] disabled:opacity-30"
+                        className="text-xs text-muted hover:text-brand-hover disabled:opacity-30"
                       >
                         ×
                       </button>
@@ -1633,7 +1651,7 @@ export default function OrganizerPage() {
                         setConfig({ ...config, criteria: next });
                       }}
                       placeholder="AI prompt guidance..."
-                      className="w-full text-[11px] text-[#525252] focus:outline-none"
+                      className="w-full text-[11px] text-muted focus:outline-none"
                     />
                   </div>
                 ))}
@@ -1656,16 +1674,16 @@ export default function OrganizerPage() {
                     ],
                   })
                 }
-                className="w-full rounded-md border border-[#e5e5e5] bg-white py-2 text-xs font-medium text-[#0a0a0a] hover:border-[#ff5400]"
+                className="w-full rounded-md border border-line bg-white py-2 text-xs font-medium text-ink hover:border-brand"
               >
                 + Add Criterion
               </button>
 
               {config.judgingMode === "ai_plus_human" && (
-                <div className="border-t border-[#e5e5e5] pt-3">
-                  <label className="mb-1 flex justify-between text-xs text-[#525252]">
+                <div className="border-t border-line pt-3">
+                  <label className="mb-1 flex justify-between text-xs text-muted">
                     <span>AI Blend</span>
-                    <span className="font-mono font-semibold tabular-nums text-[#0a0a0a]">
+                    <span className="font-mono font-semibold tabular-nums text-ink">
                       {config.aiWeightPercent}% / {100 - config.aiWeightPercent}%
                     </span>
                   </label>
@@ -1680,13 +1698,13 @@ export default function OrganizerPage() {
                         aiWeightPercent: Number(e.target.value),
                       })
                     }
-                    className="w-full accent-[#ff5400]"
+                    className="w-full accent-brand"
                   />
                 </div>
               )}
 
               {!challengesValid && (
-                <p className="text-xs text-[#ff4800]">
+                <p className="text-xs text-brand-hover">
                   Each challenge needs a name, and any challenge rubric must
                   total 100%.
                 </p>
@@ -1695,7 +1713,7 @@ export default function OrganizerPage() {
               <button
                 type="submit"
                 disabled={saving || totalWeight !== 100 || !challengesValid}
-                className="w-full rounded-md bg-[#ff5400] py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+                className="w-full rounded-md bg-brand py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save Configuration"}
               </button>
@@ -1725,8 +1743,8 @@ export default function OrganizerPage() {
                   onClick={() => setQueueFilter(f)}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
                     queueFilter === f
-                      ? "bg-[#0a0a0a] text-white"
-                      : "border border-[#e5e5e5] bg-white text-[#525252]"
+                      ? "bg-ink text-white"
+                      : "border border-line bg-white text-muted"
                   }`}
                 >
                   {label}
@@ -1738,7 +1756,7 @@ export default function OrganizerPage() {
               <button
                 type="button"
                 onClick={() => setShowDevpostImport((v) => !v)}
-                className="rounded-md border border-[#e5e5e5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0a0a0a] hover:border-[#ff5400]"
+                className="rounded-md border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-brand"
               >
                 {showDevpostImport ? "Close Import" : "Import from Devpost"}
               </button>
@@ -1752,8 +1770,8 @@ export default function OrganizerPage() {
                 }
                 className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
                   config.winnersAnnounced
-                    ? "bg-[#ffaa00] text-[#0a0a0a]"
-                    : "border border-[#e5e5e5] bg-white text-[#0a0a0a]"
+                    ? "bg-warm text-ink"
+                    : "border border-line bg-white text-ink"
                 }`}
               >
                 {config.winnersAnnounced
@@ -1766,7 +1784,7 @@ export default function OrganizerPage() {
                   type="button"
                   onClick={handleAutoJudgeAllPending}
                   disabled={autoJudgingId !== null}
-                  className="rounded-md bg-[#ff5400] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#ff4800] disabled:opacity-50"
+                  className="rounded-md bg-brand px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   Review Pending with AI
                 </button>
@@ -1775,18 +1793,18 @@ export default function OrganizerPage() {
           </div>
 
           {showDevpostImport && (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-line bg-subtle p-5">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+                <h3 className="text-sm font-semibold text-ink">
                   Import Devpost CSV
                 </h3>
-                <p className="mt-1 text-xs text-[#525252]">
+                <p className="mt-1 text-xs text-muted">
                   Upload your Devpost projects export (.csv) to import all
                   submissions into this hackathon.
                 </p>
               </div>
 
-              <label className="cursor-pointer rounded-md bg-[#ff5400] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#ff4800]">
+              <label className="cursor-pointer rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover">
                 {importingDevpost ? "Importing..." : "Choose .CSV File"}
                 <input
                   type="file"
@@ -1806,11 +1824,11 @@ export default function OrganizerPage() {
           )}
 
           {filteredSubs.length === 0 ? (
-            <div className="rounded-md border border-dashed border-[#e5e5e5] bg-[#fafafa] p-12 text-center text-sm text-[#525252]">
+            <div className="rounded-md border border-dashed border-line bg-subtle p-12 text-center text-sm text-muted">
               No submissions in this queue.
             </div>
           ) : (
-            <div className="divide-y divide-[#e5e5e5] rounded-md border border-[#e5e5e5] bg-white">
+            <div className="divide-y divide-line rounded-md border border-line bg-white">
               {filteredSubs.map((s) => {
                 const judged = isSubmissionJudged(s, config);
                 const isFilteredOut = prefilter.filteredOutIds.has(s.id);
@@ -1823,32 +1841,32 @@ export default function OrganizerPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/judge?${new URLSearchParams({ event: s.hackathonId, project: s.id })}`}
-                          className="font-semibold text-[#0a0a0a] hover:text-[#ff5400]"
+                          className="font-semibold text-ink hover:text-brand"
                         >
                           {s.projectTitle}
                         </Link>
                         {overallWinnerIds.has(s.id) && (
-                          <span className="rounded-md bg-[#ffaa00] px-2 py-0.5 text-xs font-semibold text-[#0a0a0a]">
+                          <span className="rounded-md bg-warm px-2 py-0.5 text-xs font-semibold text-ink">
                             {config.winnersAnnounced ? "Overall Winner" : "Top Score"}
                           </span>
                         )}
                         {isFilteredOut ? (
-                          <span className="rounded-md bg-[#0a0a0a] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                          <span className="rounded-md bg-ink px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
                             Filtered Out (Bottom {prefilter.percent}%)
                           </span>
                         ) : (
                           <span
                             className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
                               judged
-                                ? "bg-[#fff4ed] text-[#ff5400]"
-                                : "bg-[#fafafa] text-[#525252]"
+                                ? "bg-brand-tint text-brand"
+                                : "bg-subtle text-muted"
                             }`}
                           >
                             {judged ? "Judged" : "Needs Judging"}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 font-mono text-xs tabular-nums text-[#525252]">
+                      <p className="mt-1 font-mono text-xs tabular-nums text-muted">
                         {s.teamName} • AI:{" "}
                         {s.interview.aiEvaluation?.overallScore ?? "—"} • Judges:{" "}
                         {s.humanScores.length}/{config.requiredJudgesPerProject} •
@@ -1860,16 +1878,16 @@ export default function OrganizerPage() {
                         return (
                           <div
                             key={challenge.id}
-                            className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#525252]"
+                            className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"
                           >
-                            <span className="font-semibold text-[#0a0a0a]">
+                            <span className="font-semibold text-ink">
                               {challenge.name}
                             </span>
                             <span className="font-mono tabular-nums">
                               Score: {challengeScore(s, challenge, config) ?? "—"}
                             </span>
                             {s.challengeAwards?.[challenge.id] && (
-                              <span className="rounded-md bg-[#ffaa00] px-2 py-0.5 text-[11px] font-bold text-[#0a0a0a]">
+                              <span className="rounded-md bg-warm px-2 py-0.5 text-[11px] font-bold text-ink">
                                 {s.challengeAwards[challenge.id]}
                               </span>
                             )}
@@ -1885,12 +1903,12 @@ export default function OrganizerPage() {
                               }
                               placeholder="Challenge award..."
                               aria-label={`${challenge.name} award for ${s.projectTitle}`}
-                              className="w-36 rounded-md border border-[#e5e5e5] px-2.5 py-1 text-xs text-[#0a0a0a]"
+                              className="w-36 rounded-md border border-line px-2.5 py-1 text-xs text-ink"
                             />
                             <button
                               type="button"
                               onClick={() => handleAssignWinner(s.id, challenge.id)}
-                              className="rounded-md bg-[#0a0a0a] px-2.5 py-1 text-xs font-semibold text-white"
+                              className="rounded-md bg-ink px-2.5 py-1 text-xs font-semibold text-white"
                             >
                               Set
                             </button>
@@ -1922,7 +1940,7 @@ export default function OrganizerPage() {
                         type="button"
                         disabled={autoJudgingId !== null}
                         onClick={() => handleAutoJudge(s.id)}
-                        className="rounded-md border border-[#e5e5e5] px-3 py-1.5 text-xs font-semibold text-[#0a0a0a] hover:border-[#ff5400]"
+                        className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand"
                       >
                         {autoJudgingId === s.id ? "Reviewing?" : s.interview.aiEvaluation ? "Refresh AI Review" : "Run AI Review"}
                       </button>

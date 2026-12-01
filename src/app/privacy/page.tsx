@@ -13,7 +13,7 @@ export default async function PrivacyPage() {
 
   return (
     <article className="mx-auto max-w-3xl space-y-5 text-sm leading-6 text-neutral-700">
-      <h1 className="text-3xl font-bold text-neutral-950">Privacy notice</h1>
+      <h1 className="text-4xl font-display font-normal tracking-tight text-ink">Privacy notice</h1>
       <p>Operator: {operator || missing}</p>
       <p>Privacy contact: {contact ? <a className="underline" href={`mailto:${contact}`}>{contact}</a> : missing}</p>
       <h2 className="text-lg font-bold text-neutral-950">Information and purposes</h2>

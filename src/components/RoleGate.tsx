@@ -41,13 +41,13 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-md border border-[#e5e5e5] bg-white p-6">
-      <h2 className="text-lg font-bold tracking-tight text-[#0a0a0a] capitalize">
+    <div className="mx-auto max-w-md rounded-md border border-line bg-white p-6">
+      <h2 className="text-lg font-bold tracking-tight text-ink capitalize">
         {requiredRole} Access
       </h2>
-      <p className="mt-1 text-xs text-[#525252]">
+      <p className="mt-1 text-xs text-muted">
         Enter the judge access code from your organizer or{" "}
-        <Link href="/login" className="font-medium text-[#ff5400] underline">
+        <Link href="/login" className="font-medium text-brand underline">
           sign in with an account
         </Link>
         .
@@ -55,7 +55,7 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
+          <label className="mb-1.5 block text-xs font-medium text-ink">
             Access code
           </label>
           <input
@@ -65,13 +65,13 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
             placeholder="XXXX-XXXX-XXXX"
-            className="w-full rounded-md border border-[#e5e5e5] bg-white px-3.5 py-2 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none"
+            className="w-full rounded-md border border-line bg-white px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none"
             required
           />
           {demoHint && (
-            <p className="mt-1.5 text-xs text-[#525252]">
+            <p className="mt-1.5 text-xs text-muted">
               Dev passcode:{" "}
-              <code className="rounded-md bg-[#fafafa] px-1.5 py-0.5 font-mono text-[#0a0a0a]">
+              <code className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-ink">
                 {demoHint}
               </code>
             </p>
@@ -79,7 +79,7 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
         </div>
 
         {error && (
-          <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] px-3 py-2 text-xs text-[#ff4800]">
+          <div className="rounded-md border border-brand-hover bg-brand-tint px-3 py-2 text-xs text-brand-hover">
             {error}
           </div>
         )}
@@ -87,7 +87,7 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-[#ff5400] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+          className="w-full rounded-md bg-brand px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
         >
           {loading ? "Verifying..." : `Continue as ${requiredRole}`}
         </button>
