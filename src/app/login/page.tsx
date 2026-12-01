@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-64 max-w-md animate-pulse bg-[#fafafa]" />}>
+    <Suspense fallback={<div className="mx-auto h-64 max-w-md animate-pulse bg-subtle" />}>
       <LoginContent />
     </Suspense>
   );
@@ -76,24 +76,24 @@ function LoginContent() {
   }
 
   const inputCls =
-    "w-full rounded-md border border-[#e5e5e5] bg-white px-3.5 py-2 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none";
+    "w-full rounded-md border border-line bg-white px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none";
 
   return (
-    <div className="mx-auto max-w-md rounded-md border border-[#e5e5e5] bg-white p-6">
+    <div className="mx-auto max-w-md rounded-md border border-line bg-white p-6">
       {inviteParam && (
-        <div className="mb-4 rounded-md bg-[#fff4ed] px-3 py-2 text-xs font-medium text-[#ff5400]">
+        <div className="mb-4 rounded-md bg-brand-tint px-3 py-2 text-xs font-medium text-brand">
           You were invited as a co-organizer. Sign in to your organizer account or create one below.
         </div>
       )}
 
-      <div className="mb-6 flex border-b border-[#e5e5e5]">
+      <div className="mb-6 flex border-b border-line">
         <button
           type="button"
           onClick={() => setMode("login")}
           className={`flex-1 pb-3 text-xs font-semibold transition ${
             mode === "login"
-              ? "border-b-2 border-[#ff5400] text-[#0a0a0a]"
-              : "text-[#525252]"
+              ? "border-b-2 border-brand text-ink"
+              : "text-muted"
           }`}
         >
           Sign in
@@ -103,8 +103,8 @@ function LoginContent() {
           onClick={() => setMode("register")}
           className={`flex-1 pb-3 text-xs font-semibold transition ${
             mode === "register"
-              ? "border-b-2 border-[#ff5400] text-[#0a0a0a]"
-              : "text-[#525252]"
+              ? "border-b-2 border-brand text-ink"
+              : "text-muted"
           }`}
         >
           Create account
@@ -115,7 +115,7 @@ function LoginContent() {
         {mode === "register" && (
           <>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Account Type
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -126,8 +126,8 @@ function LoginContent() {
                     onClick={() => setRole(r)}
                     className={`rounded-md border px-3 py-2 text-xs font-semibold capitalize ${
                       role === r
-                        ? "border-[#ff5400] bg-[#fff4ed] text-[#ff5400]"
-                        : "border-[#e5e5e5] bg-white text-[#525252]"
+                        ? "border-brand bg-brand-tint text-brand"
+                        : "border-line bg-white text-muted"
                     }`}
                   >
                     {r}
@@ -137,7 +137,7 @@ function LoginContent() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Full Name
               </label>
               <input
@@ -152,7 +152,7 @@ function LoginContent() {
 
             {role === "organizer" && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+                <label className="mb-1 block text-xs font-medium text-ink">
                   Organizer invite code (optional)
                 </label>
                 <input
@@ -168,7 +168,7 @@ function LoginContent() {
         )}
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+          <label className="mb-1 block text-xs font-medium text-ink">
             Email
           </label>
           <input
@@ -182,7 +182,7 @@ function LoginContent() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-[#0a0a0a]">
+          <label className="mb-1 block text-xs font-medium text-ink">
             Password
           </label>
           <input
@@ -199,7 +199,7 @@ function LoginContent() {
         {mode === "register" && <p className="text-xs text-neutral-600">See how Judgr handles account data in the <Link href="/privacy" className="underline">privacy notice</Link>.</p>}
 
         {error && (
-          <div className="rounded-md border border-[#ff4800] bg-[#fff4ed] p-3 text-xs text-[#ff4800]">
+          <div className="rounded-md border border-brand-hover bg-brand-tint p-3 text-xs text-brand-hover">
             {error}
           </div>
         )}
@@ -207,7 +207,7 @@ function LoginContent() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-[#ff5400] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+          className="w-full rounded-md bg-brand px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
         >
           {loading
             ? "Working..."

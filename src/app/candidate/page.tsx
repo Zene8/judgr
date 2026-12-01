@@ -8,7 +8,7 @@ import type { HackathonConfig, PublicSubmission } from "@/lib/types";
 
 export default function CandidateViewPage() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse bg-[#fafafa]" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse bg-subtle" />}>
       <ScopedPage />
     </Suspense>
   );
@@ -40,16 +40,16 @@ function CandidateContent({ eventId }: { eventId: string }) {
   }, [eventId]);
 
   if (loading) {
-    return <div className="h-64 animate-pulse bg-[#fafafa]" />;
+    return <div className="h-64 animate-pulse bg-subtle" />;
   }
 
   if (!hackathon) {
     return (
-      <div className="mx-auto max-w-lg rounded-md border border-[#e5e5e5] bg-white p-8 text-center">
-        <h1 className="text-lg font-bold text-[#0a0a0a]">
+      <div className="mx-auto max-w-lg rounded-md border border-line bg-white p-8 text-center">
+        <h1 className="text-3xl font-display font-normal tracking-tight text-ink">
           No Active Hackathon
         </h1>
-        <p className="mt-2 text-sm text-[#525252]">
+        <p className="mt-2 text-sm text-muted">
           Once an organizer creates a hackathon, you can submit your project and
           complete the voice-to-voice AI Q&A here.
         </p>
@@ -59,42 +59,42 @@ function CandidateContent({ eventId }: { eventId: string }) {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-md border border-[#e5e5e5] bg-white p-6 sm:p-8">
+      <section className="rounded-md border border-line bg-white p-6 sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-block rounded-md bg-[#fff4ed] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-[#ff5400]">
+            <span className="inline-block rounded-md bg-brand-tint px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-brand">
               Candidate Workspace
             </span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+            <h1 className="mt-2 text-4xl font-display font-normal tracking-tight text-ink">
               {hackathon.title}
             </h1>
-            <p className="mt-1 text-sm text-[#525252]">{hackathon.tagline}</p>
+            <p className="mt-1 text-sm text-muted">{hackathon.tagline}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <HackathonPicker events={events} selected={hackathon.id} path="/candidate" />
             <Link
             href={eventHref("/submit", hackathon.id)}
-            className="rounded-md bg-[#ff5400] px-5 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#ff4800]"
+            className="rounded-md bg-brand px-5 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-brand-hover"
           >
             Start or Resume Submission
             </Link>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3 border-t border-[#e5e5e5] pt-6 sm:grid-cols-2">
+        <div className="mt-6 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
           {[
             ["01 Details", "Submit project info, links & write-up"],
             [hackathon.aiCapabilities.qaInterview && hackathon.judgingMode !== "human_only" ? "02 Project Q&A" : "02 Submission status", hackathon.aiCapabilities.qaInterview && hackathon.judgingMode !== "human_only" ? "Answer questions about your project" : "Track your submission"],
           ].map(([title, desc]) => (
             <div
               key={title}
-              className="rounded-md border border-[#e5e5e5] bg-[#fafafa] p-3.5"
+              className="rounded-md border border-line bg-subtle p-3.5"
             >
-              <div className="font-mono text-xs font-bold text-[#ff5400]">
+              <div className="font-mono text-xs font-bold text-brand">
                 {title}
               </div>
-              <div className="mt-1 text-xs text-[#525252]">{desc}</div>
+              <div className="mt-1 text-xs text-muted">{desc}</div>
             </div>
           ))}
         </div>
@@ -105,29 +105,29 @@ function CandidateContent({ eventId }: { eventId: string }) {
         <p className="whitespace-pre-wrap text-sm">{hackathon.demoSessionInstructions}</p>
       </section>}
       <section className="space-y-4">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+        <h2 className="text-sm font-semibold text-ink">
           Active Submissions ({submissions.length})
         </h2>
 
         {submissions.length === 0 ? (
-          <div className="rounded-md border border-dashed border-[#e5e5e5] bg-[#fafafa] p-10 text-center text-sm text-[#525252]">
+          <div className="rounded-md border border-dashed border-line bg-subtle p-10 text-center text-sm text-muted">
             No submissions yet.
           </div>
         ) : (
-          <div className="divide-y divide-[#e5e5e5] rounded-md border border-[#e5e5e5] bg-white">
+          <div className="divide-y divide-line rounded-md border border-line bg-white">
             {submissions.map((sub) => (
               <Link
                 key={sub.id}
                 href={eventHref(`/submissions/${sub.id}`, sub.hackathonId)}
-                className="flex items-center justify-between p-4 transition hover:bg-[#fafafa]"
+                className="flex items-center justify-between p-4 transition hover:bg-subtle"
               >
                 <div>
-                  <div className="font-semibold text-[#0a0a0a]">
+                  <div className="font-semibold text-ink">
                     {sub.projectTitle}
                   </div>
-                  <div className="text-xs text-[#525252]">{sub.teamName}</div>
+                  <div className="text-xs text-muted">{sub.teamName}</div>
                 </div>
-                <span className="rounded-md bg-[#fff4ed] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#ff5400]">
+                <span className="rounded-md bg-brand-tint px-2.5 py-1 font-mono text-[11px] font-semibold text-brand">
                   {hackathon.winnersAnnounced ? "View results" :
                     hackathon.stage === "completed" ? "Judging closed" :
                     hackathon.judgingMode === "human_only" || !hackathon.aiCapabilities.qaInterview ? "Submitted" :

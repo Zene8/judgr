@@ -14,7 +14,7 @@ type SubmissionHackathon = Pick<HackathonConfig,
 
 export default function SubmissionDetailPage() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse bg-[#fafafa]" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse bg-subtle" />}>
       <SubmissionDetailContent />
     </Suspense>
   );
@@ -343,10 +343,10 @@ function SubmissionDetailContent() {
     }
   }
 
-  if (loading) return <div className="h-64 animate-pulse bg-[#fafafa]" />;
+  if (loading) return <div className="h-64 animate-pulse bg-subtle" />;
   if (!submission) {
     return (
-      <div className="rounded-md border border-[#e5e5e5] bg-white p-8 text-center text-sm text-[#525252]">
+      <div className="rounded-md border border-line bg-white p-8 text-center text-sm text-muted">
         Submission not found.
       </div>
     );
@@ -361,21 +361,21 @@ function SubmissionDetailContent() {
           {erasureError && <p role="alert">{erasureError}</p>}
         </section>
       )}
-      {canEditPrivacy && <section className="space-y-3 rounded-md border border-[#e5e5e5] bg-white p-6 text-sm">
+      {canEditPrivacy && <section className="space-y-3 rounded-md border border-line bg-white p-6 text-sm">
         <h2 className="font-bold">Team privacy choices</h2>
         <label className="flex gap-2"><input type="checkbox" checked={submission.publicDisplay === true} onChange={(e) => savePrivacy(e.target.checked, submission.retainAfterEvent === true)} /> Display this submission publicly</label>
         <label className="flex gap-2"><input type="checkbox" checked={submission.retainAfterEvent === true} onChange={(e) => savePrivacy(submission.publicDisplay === true, e.target.checked)} /> Keep this submission after the 24-hour deletion period</label>
       </section>}
       {/* 01 Project Details */}
-      <section className="rounded-md border border-[#e5e5e5] bg-white p-6">
+      <section className="rounded-md border border-line bg-white p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-[#ff5400]">
+              <span className="font-mono text-xs font-semibold text-brand">
                 01 / SUBMISSION
               </span>
               {submission.platformSelected && (
-                <span className="rounded-md border border-[#e5e5e5] bg-[#fafafa] px-2 py-0.5 text-[11px] font-medium text-[#0a0a0a]">
+                <span className="rounded-md border border-line bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink">
                   {submission.platformSelected}
                 </span>
               )}
@@ -389,8 +389,8 @@ function SubmissionDetailContent() {
                       key={c.id}
                       className={`rounded-md px-2 py-0.5 text-[11px] ${
                         award
-                          ? "bg-[#ffaa00] font-bold text-[#0a0a0a]"
-                          : "bg-[#fff4ed] font-medium text-[#0a0a0a]"
+                          ? "bg-warm font-bold text-ink"
+                          : "bg-brand-tint font-medium text-ink"
                       }`}
                     >
                       {award ? `${c.name}: ${award}` : c.name}
@@ -399,15 +399,15 @@ function SubmissionDetailContent() {
                 })}
             </div>
             {overallWinner && (
-              <span className="inline-block rounded-md bg-[#ffaa00] px-2 py-0.5 text-xs font-semibold text-[#0a0a0a]">
+              <span className="inline-block rounded-md bg-warm px-2 py-0.5 text-xs font-semibold text-ink">
                 Overall Winner
               </span>
             )}
-            <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+            <h1 className="mt-2 text-4xl font-display font-normal tracking-tight text-ink">
               {submission.projectTitle}
             </h1>
-            <p className="mt-1 text-sm text-[#525252]">{submission.tagline}</p>
-            <p className="mt-2 text-xs text-[#525252]">
+            <p className="mt-1 text-sm text-muted">{submission.tagline}</p>
+            <p className="mt-2 text-xs text-muted">
               {submission.teamName}
               {submission.teamMembers.length > 0 &&
                 ` • ${submission.teamMembers.join(", ")}`}
@@ -420,7 +420,7 @@ function SubmissionDetailContent() {
                 href={submission.codeRepoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-[#e5e5e5] px-3 py-1.5 text-xs font-medium text-[#0a0a0a] hover:border-[#ff5400]"
+                className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-brand"
               >
                 {uploadIdFromRef(submission.codeRepoUrl) ? "Code (.zip)" : "Code"}
               </a>
@@ -430,7 +430,7 @@ function SubmissionDetailContent() {
                 href={submission.demoVideoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-[#e5e5e5] px-3 py-1.5 text-xs font-medium text-[#0a0a0a] hover:border-[#ff5400]"
+                className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-brand"
               >
                 Video
               </a>
@@ -440,7 +440,7 @@ function SubmissionDetailContent() {
                 href={submission.presentationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-[#e5e5e5] px-3 py-1.5 text-xs font-medium text-[#0a0a0a] hover:border-[#ff5400]"
+                className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-brand"
               >
                 Slides
               </a>
@@ -453,19 +453,19 @@ function SubmissionDetailContent() {
             src={submission.demoVideoUrl!}
             controls
             preload="metadata"
-            className="mt-6 w-full rounded-md border border-[#e5e5e5] bg-black"
+            className="mt-6 w-full rounded-md border border-line bg-black"
           />
         )}
 
         {submission.photoUrls && submission.photoUrls.length > 0 && (
-          <div className="mt-6 grid gap-3 border-t border-[#e5e5e5] pt-5 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-3">
             {submission.photoUrls.map((url, idx) => (
               <a
                 key={idx}
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block overflow-hidden rounded-md border border-[#e5e5e5]"
+                className="block overflow-hidden rounded-md border border-line"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -479,14 +479,14 @@ function SubmissionDetailContent() {
         )}
 
         {submission.markdownBlurb && (
-          <div className="mt-6 border-t border-[#e5e5e5] pt-5">
+          <div className="mt-6 border-t border-line pt-5">
             <MarkdownView content={submission.markdownBlurb} />
           </div>
         )}
 
         {(hackathon?.customFields ?? []).length > 0 &&
           submission.customFieldResponses && (
-            <div className="mt-6 divide-y divide-[#e5e5e5] border-t border-[#e5e5e5] pt-4 text-xs">
+            <div className="mt-6 divide-y divide-line border-t border-line pt-4 text-xs">
               {(hackathon?.customFields ?? []).map((cf) => {
                 const val = submission.customFieldResponses?.[cf.id];
                 return (
@@ -494,10 +494,10 @@ function SubmissionDetailContent() {
                     key={cf.id}
                     className="flex flex-col justify-between gap-1 py-2.5 sm:flex-row"
                   >
-                    <span className="font-medium text-[#525252]">
+                    <span className="font-medium text-muted">
                       {cf.label}
                     </span>
-                    <span className="font-semibold text-[#0a0a0a]">
+                    <span className="font-semibold text-ink">
                       {typeof val === "boolean"
                         ? val
                           ? "Yes"
@@ -524,10 +524,10 @@ function SubmissionDetailContent() {
         </div>
       )}
       {((interviewOpen && canRunInterview) || submission.interview.aiEvaluation) && (
-        <section className="rounded-md border border-[#27272a] bg-[#09090b] p-6 text-white">
+        <section className="rounded-md border border-dark-line bg-dark p-6 text-white">
           {interviewOpen && canRunInterview && (
             <>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#27272a] pb-4">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-dark-line pb-4">
                 <div>
                   <h2 className="text-lg font-bold tracking-tight text-white">AI Q&A</h2>
                   <p className="mt-1 text-sm text-neutral-300">
@@ -538,35 +538,35 @@ function SubmissionDetailContent() {
 
         {/* Centered #FF5400 Geometric Audio Pulse when speaking */}
         {speakingId && (
-          <div className="mb-6 flex flex-col items-center justify-center rounded-md border border-[#27272a] bg-[#121215] py-5">
+          <div className="mb-6 flex flex-col items-center justify-center rounded-md border border-dark-line bg-dark-surface py-5">
             <div className="flex items-end gap-1.5">
               {[14, 28, 20, 36, 24, 32, 16].map((h, i) => (
                 <span
                   key={i}
                   style={{ height: `${h}px` }}
-                  className="w-1.5 animate-pulse bg-[#ff7900]"
+                  className="w-1.5 animate-pulse bg-brand-soft"
                 />
               ))}
             </div>
-            <span className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[#ff5400]">
+            <span className="mt-2 font-mono text-[11px] uppercase tracking-wider text-brand">
               {voiceStatus}
             </span>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-md border border-[#ff4800] bg-[#121215] p-3 text-xs text-[#ff4800]">
+          <div className="mb-4 rounded-md border border-brand-hover bg-dark-surface p-3 text-xs text-brand-hover">
             {error}
           </div>
         )}
 
         {submission.interview.questions.length === 0 ? (
-          <div className="rounded-md border border-[#27272a] bg-[#121215] p-8 text-center">
+          <div className="rounded-md border border-dark-line bg-dark-surface p-8 text-center">
             <p role="status" className="text-sm text-neutral-300">
               {generating || !error ? "Preparing questions from your submission and rubric?" : "Questions could not be prepared."}
             </p>
             {error && !generating && (
-              <button type="button" onClick={handleGenerateQuestions} className="mt-3 text-sm text-[#ff7900] underline">
+              <button type="button" onClick={handleGenerateQuestions} className="mt-3 text-sm text-brand-soft underline">
                 Retry
               </button>
             )}
@@ -576,10 +576,10 @@ function SubmissionDetailContent() {
             {submission.interview.questions.map((q, idx) => (
               <div
                 key={q.id}
-                className="rounded-md border border-[#27272a] bg-[#121215] p-4"
+                className="rounded-md border border-dark-line bg-dark-surface p-4"
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase text-[#ff7900]">
+                  <span className="font-mono text-[11px] font-semibold uppercase text-brand-soft">
                     Q{idx + 1} • {q.criterionFocus}
                   </span>
                     <button
@@ -588,8 +588,8 @@ function SubmissionDetailContent() {
                       onClick={() => void speakQuestion(q.id, q.question)}
                       className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
                         speakingId === q.id
-                          ? "bg-[#ff5400] text-white"
-                          : "border border-[#27272a] bg-[#09090b] text-neutral-200 hover:border-[#ff5400]"
+                          ? "bg-brand text-white"
+                          : "border border-dark-line bg-dark text-neutral-200 hover:border-brand"
                       }`}
                     >
                       {speakingId === q.id ? "Speaking..." : "Play Question"}
@@ -601,7 +601,7 @@ function SubmissionDetailContent() {
                 </p>
 
                 {submission.interview.status === "completed" ? (
-                  <div className="rounded-md border border-[#27272a] bg-[#09090b] p-3 text-sm text-neutral-300">
+                  <div className="rounded-md border border-dark-line bg-dark p-3 text-sm text-neutral-300">
                     {q.answer}
                   </div>
                 ) : (
@@ -610,7 +610,7 @@ function SubmissionDetailContent() {
                     <textarea id={`answer-${q.id}`} rows={3} value={answers[q.id] ?? ""}
                       placeholder="Record an answer or type here. You can correct the transcript before submitting."
                       disabled={evaluating || listeningId !== null}
-                      className="w-full rounded-md border border-[#404040] bg-[#09090b] p-3 text-sm text-white"
+                      className="w-full rounded-md border border-muted bg-dark p-3 text-sm text-white"
                       onChange={(event) => { const answer = event.target.value; setAnswers((prev) => ({ ...prev, [q.id]: answer })); }} />
                     <div className="flex items-center gap-2">
                       <button
@@ -619,8 +619,8 @@ function SubmissionDetailContent() {
                         onClick={() => toggleVoiceAnswer(q.id)}
                         className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                           listeningId === q.id
-                            ? "bg-[#ff4800] text-white"
-                            : "border border-[#27272a] bg-[#09090b] text-neutral-200 hover:border-[#ff5400]"
+                            ? "bg-brand-hover text-white"
+                            : "border border-dark-line bg-dark text-neutral-200 hover:border-brand"
                         }`}
                       >
                         {listeningId === q.id
@@ -653,7 +653,7 @@ function SubmissionDetailContent() {
                 disabled={evaluating || listeningId !== null || submission.interview.questions.some(
                   (q) => (answers[q.id] ?? "").trim().length < 5,
                 )}
-                className="w-full rounded-md bg-[#ff5400] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+                className="w-full rounded-md bg-brand px-5 py-3 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
               >
                 {evaluating ? "Evaluating..." : "Submit Answers"}
               </button>
@@ -664,19 +664,19 @@ function SubmissionDetailContent() {
           )}
 
         {submission.interview.aiEvaluation && (
-          <div className="mt-6 border-t border-[#27272a] pt-6">
+          <div className="mt-6 border-t border-dark-line pt-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                <h3 className="text-sm font-semibold text-white">
                   {hackathon?.judgingMode === "ai_summary" ? "Project summary" : "AI Weighted Evaluation"}
                 </h3>
                 {submission.interview.aiEvaluation.modelUsed && (
-                  <span className="rounded-md border border-[#27272a] bg-[#121215] px-2 py-0.5 font-mono text-[10px] text-neutral-400">
+                  <span className="rounded-md border border-dark-line bg-dark-surface px-2 py-0.5 font-mono text-[10px] text-neutral-400">
                     {submission.interview.aiEvaluation.modelUsed}
                   </span>
                 )}
               </div>
-              <span className="rounded-md bg-[#ffaa00] px-3 py-1 font-mono text-sm font-bold tabular-nums text-[#0a0a0a]">
+              <span className="rounded-md bg-warm px-3 py-1 font-mono text-sm font-bold tabular-nums text-ink">
                 {hackathon?.judgingMode === "ai_summary" ? "Human-scored" : `${submission.interview.aiEvaluation.overallScore} / 100`}
               </span>
             </div>
@@ -684,8 +684,8 @@ function SubmissionDetailContent() {
               {submission.interview.aiEvaluation.summary}
             </p>
             {submission.interview.aiEvaluation.codeSummary && (
-              <div className="mt-4 rounded-md border border-[#27272a] bg-[#121215] p-4">
-                <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#ff7900]">
+              <div className="mt-4 rounded-md border border-dark-line bg-dark-surface p-4">
+                <h4 className="font-mono text-sm font-semibold text-brand-soft">
                   Code & Architecture Summary
                 </h4>
                 <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
@@ -698,8 +698,8 @@ function SubmissionDetailContent() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {submission.interview.aiEvaluation.strengths &&
                   submission.interview.aiEvaluation.strengths.length > 0 && (
-                    <div className="rounded-md border border-[#27272a] bg-[#121215] p-3.5">
-                      <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+                    <div className="rounded-md border border-dark-line bg-dark-surface p-3.5">
+                      <h4 className="font-mono text-sm font-semibold text-white">
                         Key Strengths
                       </h4>
                       <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-neutral-300">
@@ -713,8 +713,8 @@ function SubmissionDetailContent() {
                   )}
                 {submission.interview.aiEvaluation.concerns &&
                   submission.interview.aiEvaluation.concerns.length > 0 && (
-                    <div className="rounded-md border border-[#27272a] bg-[#121215] p-3.5">
-                      <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#ff7900]">
+                    <div className="rounded-md border border-dark-line bg-dark-surface p-3.5">
+                      <h4 className="font-mono text-sm font-semibold text-brand-soft">
                         Risks & Areas to Verify
                       </h4>
                       <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-neutral-300">
@@ -733,7 +733,7 @@ function SubmissionDetailContent() {
                 {submission.interview.aiEvaluation.scannedArtifacts.map((a) => (
                   <span
                     key={a}
-                    className="rounded-md border border-[#27272a] bg-[#121215] px-2 py-0.5 font-mono text-[10px] text-[#ff7900]"
+                    className="rounded-md border border-dark-line bg-dark-surface px-2 py-0.5 font-mono text-[10px] text-brand-soft"
                   >
                     {a}
                   </span>
@@ -744,7 +744,7 @@ function SubmissionDetailContent() {
               {submission.interview.aiEvaluation.criterionScores.map((cs) => (
                 <div
                   key={cs.criterionId}
-                  className="rounded-md border border-[#27272a] bg-[#121215] p-3"
+                  className="rounded-md border border-dark-line bg-dark-surface p-3"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-white">
@@ -753,7 +753,7 @@ function SubmissionDetailContent() {
                       )?.name.concat(": ")}
                       {cs.criterionName} ({cs.weight}%)
                     </span>
-                    <span className="font-mono font-bold tabular-nums text-[#ffaa00]">
+                    <span className="font-mono font-bold tabular-nums text-warm">
                       {cs.score}/10
                     </span>
                   </div>

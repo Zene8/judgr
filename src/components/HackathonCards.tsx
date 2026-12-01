@@ -18,6 +18,15 @@ export interface HackathonSummary extends HackathonChoice {
   publicSubmissionCount?: number;
 }
 
+function formatDeadline(ms: number) {
+  const diff = ms - Date.now();
+  const date = new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  if (diff < 0) return `Closed ${date}`;
+  const hours = Math.round(diff / 3_600_000);
+  if (hours < 48) return `Closes in ${Math.max(hours, 1)}h`;
+  return `Closes ${date}`;
+}
+
 const stageLabels: Record<HackathonStage, string> = {
   submissions: "Submissions",
   ai_interview: "AI review",
@@ -38,21 +47,21 @@ export function HackathonCard({ event, path, featured = false, onOpen, disabled 
 }) {
   const deadline = event.endsAt ? Date.parse(event.endsAt) : NaN;
   const count = event.publicSubmissionCount ?? event.submissionCount;
-  const style = `flex h-full w-full flex-col gap-2 rounded-md border p-5 text-left transition hover:border-[#ff5400] focus-visible:outline-2 focus-visible:outline-[#ff5400] disabled:opacity-50 ${
-    featured ? "border-[#27272a] bg-[#09090b] text-white sm:p-7" : "border-[#e5e5e5] bg-white"
+  const style = `flex h-full w-full flex-col gap-2 rounded-xl border p-5 text-left transition hover:border-brand focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50 ${
+    featured ? "border-dark-line bg-dark text-white sm:p-7" : "border-line bg-white"
   }`;
   const content = (
     <>
       <span className="flex w-full items-start justify-between gap-3">
         <span className={featured ? "text-2xl font-bold" : "text-lg font-bold"}>{event.title}</span>
-        <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[#ff5400]" />
+        <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />
       </span>
       {event.tagline && <span className="text-sm opacity-80">{event.tagline}</span>}
       {featured && event.prizesSummary && <span className="line-clamp-2 text-sm">{event.prizesSummary}</span>}
       <span className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-2 text-xs opacity-75">
         <span>{stageLabels[event.stage]}</span>
         {count !== undefined && <span>{count} {count === 1 ? "project" : "projects"}</span>}
-        {Number.isFinite(deadline) && <span>Deadline {new Date(deadline).toISOString().slice(0, 10)} UTC</span>}
+        {Number.isFinite(deadline) && <span>{formatDeadline(deadline)}</span>}
       </span>
     </>
   );
@@ -77,14 +86,23 @@ export function HackathonIndex({ mode }: { mode: "hub" | "gallery" | "submit" })
     return () => controller.abort();
   }, []);
 
-  if (error) return <p role="alert">Could not load hackathons.</p>;
-  if (!events) return <div aria-label="Loading hackathons" className="h-64 animate-pulse bg-[#fafafa]" />;
+  if (error) return (
+    <div role="alert" className="rounded-xl border border-line bg-white p-6">
+      <p className="font-semibold">We couldn&rsquo;t load hackathons.</p>
+      <p className="mt-1 text-sm text-muted">Check your connection and refresh the page.</p>
+    </div>
+  );
+  if (!events) return (
+    <div aria-label="Loading hackathons" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {[0, 1, 2].map((i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-subtle" />)}
+    </div>
+  );
 
   const participating = events.filter((event) => event.joined);
   const sections = mode === "hub" ? [
-    { title: "Featured Hackathons", events: events.filter((event) => event.promoted), featured: true, empty: "No featured hackathons." },
-    { title: "Participating Hackathons", events: participating, empty: "You haven’t joined any hackathons yet." },
-    { title: "More Hackathons", events: events.filter((event) => !event.promoted && !event.joined), empty: "No more hackathons to show." },
+    { title: "Featured hackathons", events: events.filter((event) => event.promoted), featured: true, empty: "Nothing featured right now." },
+    { title: "Your hackathons", events: participating, empty: "You haven’t joined any hackathons yet." },
+    { title: "More hackathons", events: events.filter((event) => !event.promoted && !event.joined), empty: "No more hackathons to show." },
   ] : [{
     title: mode === "gallery" ? "Gallery" : "Submit",
     events: mode === "gallery" ? events.filter((event) => event.joined || event.organizing) : events,
@@ -98,7 +116,7 @@ export function HackathonIndex({ mode }: { mode: "hub" | "gallery" | "submit" })
         const Heading = index === 0 ? "h1" : "h2";
         return (
           <section key={section.title} className="space-y-4">
-            <Heading className="text-2xl font-extrabold tracking-tight">{section.title}</Heading>
+            <Heading className={index === 0 ? "font-display text-4xl tracking-tight" : "font-display text-3xl tracking-tight"}>{section.title}</Heading>
             {section.events.length > 0 ? (
               <HackathonCardGrid>
                 {section.events.map((event) => (
@@ -106,7 +124,7 @@ export function HackathonIndex({ mode }: { mode: "hub" | "gallery" | "submit" })
                 ))}
               </HackathonCardGrid>
             ) : <p className="text-sm text-neutral-600">{section.empty}</p>}
-            {mode === "gallery" && section.events.length === 0 && <Link href="/" className="text-sm font-semibold underline">Browse hackathons</Link>}
+            {mode === "gallery" && section.events.length === 0 && <Link href="/explore" className="text-sm font-semibold underline">Browse hackathons</Link>}
           </section>
         );
       })}

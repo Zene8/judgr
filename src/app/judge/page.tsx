@@ -22,7 +22,7 @@ type ArtifactTab = "blurb" | "links" | "slides" | "interview";
 
 export default function JudgePage() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse bg-[#fafafa]" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse bg-subtle" />}>
       <JudgeContent />
     </Suspense>
   );
@@ -221,14 +221,14 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
       </div>
     );
   }
-  if (role === "loading") return <div className="h-64 animate-pulse bg-[#fafafa]" />;
+  if (role === "loading") return <div className="h-64 animate-pulse bg-subtle" />;
   if (role !== "judge" && role !== "organizer") {
     return <RoleGate requiredRole="judge" onAuthenticated={(eventId) => { if (eventId) window.location.href = `/judge?event=${encodeURIComponent(eventId)}`; else window.location.reload(); }} />;
   }
 
   if (!eventQuery) return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">Judge</h1>
+      <h1 className="text-4xl font-display font-normal tracking-tight">Judge</h1>
       {events.length ? (
         <HackathonCardGrid>
           {events.map((event) => <HackathonCard key={event.id} event={event} path="/judge" />)}
@@ -271,13 +271,13 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[#e5e5e5] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0a0a0a]">
+          <h1 className="text-4xl font-display font-normal tracking-tight text-ink">
             Judging Cockpit
           </h1>
-          {config && <p className="mb-1 text-sm font-medium text-[#525252]">{config.title}</p>}
-          <p className="text-xs text-[#525252]">
+          {config && <p className="mb-1 text-sm font-medium text-muted">{config.title}</p>}
+          <p className="text-xs text-muted">
             {requiredCount} judge(s) required per project • PII masked
           </p>
         </div>
@@ -285,13 +285,13 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         <Link href="/judge" className="text-sm font-semibold underline">All Judging Hackathons</Link>
         {canReallocate && !activeSub && submissions.some((submission) => submission.organizerJudgeIds?.length) && (
           <button type="button" onClick={() => void reallocateProjects()} disabled={submitting}
-            className="self-start rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50">
+            className="self-start rounded-md border border-line bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50">
             Reallocate Pending Projects
           </button>
         )}
         {activeSub && (
           <button type="button" onClick={() => openProject("")} disabled={submitting}
-            className="self-start rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs font-semibold">
+            className="self-start rounded-md border border-line bg-white px-3 py-2 text-xs font-semibold">
             Back to Projects
           </button>
         )}
@@ -302,9 +302,9 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         <p className="whitespace-pre-wrap text-sm">{config.demoSessionInstructions}</p>
       </details>}
       {prefilter.active && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#ff5400]/30 bg-[#fff4ed] px-4 py-2.5 text-xs text-[#0a0a0a]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand/30 bg-brand-tint px-4 py-2.5 text-xs text-ink">
           <span>
-            <strong className="text-[#ff5400]">AI Pre-Filter Active:</strong>{" "}
+            <strong className="text-brand">AI Pre-Filter Active:</strong>{" "}
             {config?.shortlist ? "Shortlist locked" : "Shortlist preview; locks with the first human ballot"} ({prefilter.percent}% screening target,
             {prefilter.cutCount} filtered out, {prefilter.advancingCount}{" "}
             advancing
@@ -314,7 +314,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
             ).
           </span>
           {prefilter.unscoredCount > 0 && (
-            <span className="font-mono text-[11px] text-[#525252]">
+            <span className="font-mono text-[11px] text-muted">
               {prefilter.unscoredCount} awaiting AI scan
             </span>
           )}
@@ -331,26 +331,26 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
               <button key={label} type="button" aria-pressed={onlyNeedsJudging === pending}
                 onClick={() => setOnlyNeedsJudging(pending)}
                 className={`rounded-md border px-3 py-2 text-xs font-semibold ${
-                  onlyNeedsJudging === pending ? "border-[#ff5400] bg-[#ff5400] text-white" : "border-[#e5e5e5] bg-white text-[#525252]"
+                  onlyNeedsJudging === pending ? "border-brand bg-brand text-white" : "border-line bg-white text-muted"
                 }`}>
                 {label} ({count})
               </button>
             ))}
           </div>
           {(feedback || selectedId) && (
-            <p role="status" className="text-sm text-[#525252]">{feedback ?? "Project is unavailable for judging."}</p>
+            <p role="status" className="text-sm text-muted">{feedback ?? "Project is unavailable for judging."}</p>
           )}
           {visibleSubs.length ? (
-            <ul className="divide-y divide-[#e5e5e5] rounded-md border border-[#e5e5e5] bg-white">
+            <ul className="divide-y divide-line rounded-md border border-line bg-white">
               {visibleSubs.map((submission) => (
                 <li key={submission.id}>
                   <button type="button" onClick={() => openProject(submission.id)}
-                    className="flex w-full flex-wrap items-center justify-between gap-2 p-4 text-left hover:bg-[#fafafa]">
+                    className="flex w-full flex-wrap items-center justify-between gap-2 p-4 text-left hover:bg-subtle">
                     <span>
-                      <span className="block text-sm font-semibold text-[#0a0a0a]">{submission.projectTitle}</span>
-                      <span className="block text-xs text-[#525252]">{submission.teamName}</span>
+                      <span className="block text-sm font-semibold text-ink">{submission.projectTitle}</span>
+                      <span className="block text-xs text-muted">{submission.teamName}</span>
                     </span>
-                    <span className="text-xs text-[#525252]">
+                    <span className="text-xs text-muted">
                       {prefilter.filteredOutIds.has(submission.id) ? "AI pre-filtered" :
                         config?.judgingMode === "ai_only" ? (submission.interview.aiEvaluation ? "AI review complete" : "Awaiting AI review") :
                         `${submission.humanScores.length}/${requiredCount} scores`}
@@ -361,7 +361,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
               ))}
             </ul>
           ) : (
-            <p className="rounded-md border border-dashed border-[#e5e5e5] bg-[#fafafa] p-12 text-center text-sm text-[#525252]">
+            <p className="rounded-md border border-dashed border-line bg-subtle p-12 text-center text-sm text-muted">
               {onlyNeedsJudging ? "No projects awaiting judging." : "No projects have been submitted."}
             </p>
           )}
@@ -370,16 +370,16 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left: Tabbed Artifact Viewer */}
           <div className="space-y-4 lg:col-span-7">
-            <div className="rounded-md border border-[#e5e5e5] bg-white p-6">
+            <div className="rounded-md border border-line bg-white p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-xl font-bold tracking-tight text-[#0a0a0a]">
+                <h2 className="text-xl font-bold tracking-tight text-ink">
                   {activeSub.projectTitle}
                 </h2>
-                <span className="font-mono text-xs tabular-nums text-[#525252]">
+                <span className="font-mono text-xs tabular-nums text-muted">
                   {activeSub.teamName}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-[#525252]">{activeSub.tagline}</p>
+              <p className="mt-1 text-sm text-muted">{activeSub.tagline}</p>
               {canReallocate && !!activeSub.organizerJudgeIds?.length && (
                 <button type="button" onClick={() => void reallocateProjects(activeSub)} disabled={submitting}
                   className="mt-2 mr-4 text-xs font-semibold underline disabled:opacity-50">
@@ -392,7 +392,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     <span
                       key={c.id}
                       title={c.description}
-                      className="rounded-md border border-[#e5e5e5] px-2 py-0.5 text-[11px] text-[#525252]"
+                      className="rounded-md border border-line px-2 py-0.5 text-[11px] text-muted"
                     >
                       {c.name}
                       {c.aiJudgingEnabled === false && " (Human-only)"}
@@ -402,7 +402,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
               )}
 
               {/* Artifact Tabs */}
-              <div className="mt-5 flex flex-wrap gap-1 border-b border-[#e5e5e5] pb-3">
+              <div className="mt-5 flex flex-wrap gap-1 border-b border-line pb-3">
                 {(
                   [
                     ["blurb", "Blurb"],
@@ -417,8 +417,8 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     onClick={() => setArtifactTab(key)}
                     className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
                       artifactTab === key
-                        ? "bg-[#ff5400] text-white"
-                        : "text-[#525252] hover:bg-[#fafafa]"
+                        ? "bg-brand text-white"
+                        : "text-muted hover:bg-subtle"
                     }`}
                   >
                     {label}
@@ -432,7 +432,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     {activeSub.markdownBlurb ? (
                       <MarkdownView content={activeSub.markdownBlurb} />
                     ) : (
-                      <p className="text-xs text-[#525252]">
+                      <p className="text-xs text-muted">
                         No markdown blurb provided.
                       </p>
                     )}
@@ -441,38 +441,38 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
 
                 {artifactTab === "links" && (
                   <div className="space-y-3 text-sm">
-                    <div className="flex items-center justify-between border-b border-[#e5e5e5] py-2">
-                      <span className="text-[#525252]">Code Repository</span>
+                    <div className="flex items-center justify-between border-b border-line py-2">
+                      <span className="text-muted">Code Repository</span>
                       {activeSub.codeRepoUrl ? (
                         <a
                           href={activeSub.codeRepoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs text-[#ff5400] underline"
+                          className="font-mono text-xs text-brand underline"
                         >
                           {uploadIdFromRef(activeSub.codeRepoUrl)
                             ? "Download code (.zip)"
                             : activeSub.codeRepoUrl}
                         </a>
                       ) : (
-                        <span className="text-xs text-[#525252]">—</span>
+                        <span className="text-xs text-muted">—</span>
                       )}
                     </div>
-                    <div className="flex items-center justify-between border-b border-[#e5e5e5] py-2">
-                      <span className="text-[#525252]">Demo Video</span>
+                    <div className="flex items-center justify-between border-b border-line py-2">
+                      <span className="text-muted">Demo Video</span>
                       {activeSub.demoVideoUrl ? (
                         <a
                           href={activeSub.demoVideoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs text-[#ff5400] underline"
+                          className="font-mono text-xs text-brand underline"
                         >
                           {uploadIdFromRef(activeSub.demoVideoUrl)
                             ? "Open video"
                             : activeSub.demoVideoUrl}
                         </a>
                       ) : (
-                        <span className="text-xs text-[#525252]">—</span>
+                        <span className="text-xs text-muted">—</span>
                       )}
                     </div>
                     {uploadIdFromRef(activeSub.demoVideoUrl) && (
@@ -481,7 +481,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         src={activeSub.demoVideoUrl!}
                         controls
                         preload="metadata"
-                        className="w-full rounded-md border border-[#e5e5e5] bg-black"
+                        className="w-full rounded-md border border-line bg-black"
                       />
                     )}
                   </div>
@@ -490,7 +490,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                 {artifactTab === "slides" && (
                   <div className="space-y-4">
                     <div>
-                      <span className="text-xs font-semibold text-[#525252]">
+                      <span className="text-xs font-semibold text-muted">
                         Presentation Deck:{" "}
                       </span>
                       {activeSub.presentationUrl ? (
@@ -498,14 +498,14 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                           href={activeSub.presentationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs text-[#ff5400] underline"
+                          className="font-mono text-xs text-brand underline"
                         >
                           {uploadIdFromRef(activeSub.presentationUrl)
                             ? "Open presentation"
                             : activeSub.presentationUrl}
                         </a>
                       ) : (
-                        <span className="text-xs text-[#525252]">None</span>
+                        <span className="text-xs text-muted">None</span>
                       )}
                     </div>
                     {activeSub.photoUrls && activeSub.photoUrls.length > 0 && (
@@ -516,7 +516,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                             key={idx}
                             src={url}
                             alt={`Screenshot ${idx + 1}`}
-                            className="h-40 w-full rounded-md border border-[#e5e5e5] object-cover"
+                            className="h-40 w-full rounded-md border border-line object-cover"
                           />
                         ))}
                       </div>
@@ -532,19 +532,19 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         {activeSub.interview.questions.map((q, i) => (
                           <div
                             key={q.id}
-                            className="rounded-md border border-[#e5e5e5] bg-[#fafafa] p-3.5 text-xs"
+                            className="rounded-md border border-line bg-subtle p-3.5 text-xs"
                           >
-                            <p className="font-semibold text-[#0a0a0a]">
+                            <p className="font-semibold text-ink">
                               Q{i + 1}: {q.question}
                             </p>
-                            <p className="mt-1.5 text-[#525252]">
+                            <p className="mt-1.5 text-muted">
                               {q.answer || "Not answered."}
                             </p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-[#525252]">
+                      <p className="text-xs text-muted">
                         No interview recorded yet.
                       </p>
                     )}
@@ -556,11 +556,11 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
 
           {/* Right: Pinned Weighted Scorecard with Numeric Steppers */}
           <div className="lg:col-span-5">
-            <div className="sticky top-20 space-y-5 rounded-md border border-[#e5e5e5] bg-[#fafafa] p-6">
+            <div className="sticky top-20 space-y-5 rounded-md border border-line bg-subtle p-6">
               {activeSub.interview.aiEvaluation && (
-                <div className="space-y-3 border-b border-[#e5e5e5] pb-4">
+                <div className="space-y-3 border-b border-line pb-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+                    <h3 className="text-sm font-semibold text-ink">
                       {config.judgingMode === "ai_co_judge"
                         ? "AI Co-Judge Draft"
                         : "AI Overview"}
@@ -568,24 +568,24 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     <div className="flex items-center gap-1.5">
                       {prefilter.active &&
                         prefilter.filteredOutIds.has(activeSub.id) && (
-                          <span className="rounded bg-[#0a0a0a] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                          <span className="rounded bg-ink px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                             Filtered Out
                           </span>
                         )}
-                      <span className="rounded-md bg-[#ffaa00] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-[#0a0a0a]">
+                      <span className="rounded-md bg-warm px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-ink">
                         {config.judgingMode === "ai_summary" ? "Summary only" : `${activeSub.interview.aiEvaluation.overallScore}/100`}
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#525252]">
+                  <p className="text-xs leading-relaxed text-muted">
                     {activeSub.interview.aiEvaluation.summary}
                   </p>
                   {activeSub.interview.aiEvaluation.codeSummary && (
-                    <div className="rounded-md border border-[#e5e5e5] bg-white p-3">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#0a0a0a]">
+                    <div className="rounded-md border border-line bg-white p-3">
+                      <div className="text-sm font-semibold text-ink">
                         Code & Architecture Summary
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#525252]">
+                      <p className="mt-1 text-xs leading-relaxed text-muted">
                         {activeSub.interview.aiEvaluation.codeSummary}
                       </p>
                     </div>
@@ -595,11 +595,11 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     <div className="grid gap-2 text-[11px]">
                       {activeSub.interview.aiEvaluation.strengths &&
                         activeSub.interview.aiEvaluation.strengths.length > 0 && (
-                          <div className="rounded-md border border-[#e5e5e5] bg-white p-2.5">
-                            <div className="font-bold uppercase tracking-wider text-[#0a0a0a]">
+                          <div className="rounded-md border border-line bg-white p-2.5">
+                            <div className="font-semibold text-ink">
                               Strengths
                             </div>
-                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[#525252]">
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted">
                               {activeSub.interview.aiEvaluation.strengths.map(
                                 (item, i) => (
                                   <li key={i}>{item}</li>
@@ -610,11 +610,11 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         )}
                       {activeSub.interview.aiEvaluation.concerns &&
                         activeSub.interview.aiEvaluation.concerns.length > 0 && (
-                          <div className="rounded-md border border-[#e5e5e5] bg-white p-2.5">
-                            <div className="font-bold uppercase tracking-wider text-[#ff5400]">
+                          <div className="rounded-md border border-line bg-white p-2.5">
+                            <div className="font-semibold text-brand">
                               Risks & Things to Verify
                             </div>
-                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[#525252]">
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted">
                               {activeSub.interview.aiEvaluation.concerns.map(
                                 (item, i) => (
                                   <li key={i}>{item}</li>
@@ -625,13 +625,13 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                         )}
                     </div>
                   )}
-                  {config.judgingMode !== "ai_summary" && <details className="rounded-md border border-[#e5e5e5] bg-white p-3 text-xs">
+                  {config.judgingMode !== "ai_summary" && <details className="rounded-md border border-line bg-white p-3 text-xs">
                     <summary className="cursor-pointer font-semibold">AI scoring by criterion</summary>
                     <dl className="mt-2 space-y-3">
                       {activeSub.interview.aiEvaluation.criterionScores.map((criterion) => (
                         <div key={criterion.criterionId}>
                           <dt className="font-semibold">{criterion.criterionName} ? {criterion.score}/10</dt>
-                          <dd className="mt-1 leading-relaxed text-[#525252]">{criterion.rationale}</dd>
+                          <dd className="mt-1 leading-relaxed text-muted">{criterion.rationale}</dd>
                         </div>
                       ))}
                     </dl>
@@ -640,7 +640,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                     <button
                       type="button"
                       onClick={loadAiDraftIntoScorecard}
-                      className="rounded-md border border-[#ff5400] bg-white px-3 py-1.5 text-xs font-semibold text-[#ff5400] hover:bg-[#fff4ed]"
+                      className="rounded-md border border-brand bg-white px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand-tint"
                     >
                       Load AI Scores to Approve / Adjust
                     </button>
@@ -665,9 +665,9 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                   finally { setSubmitting(false); }
                 }}>Declare a conflict and recuse</button>}
               {needsHumanPanel(activeSub, config) && <form onSubmit={handleScoreSubmit} className="space-y-4">
-                {config.briefUrl && <a href={config.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-[#c43d00] underline">Read main challenge brief</a>}
-                {getEnteredChallenges(activeSub, config).map((challenge) => challenge.briefUrl && <a key={challenge.id} href={challenge.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-[#c43d00] underline">Read {challenge.name} brief</a>)}
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
+                {config.briefUrl && <a href={config.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-brand-deep underline">Read main challenge brief</a>}
+                {getEnteredChallenges(activeSub, config).map((challenge) => challenge.briefUrl && <a key={challenge.id} href={challenge.briefUrl} target="_blank" rel="noreferrer" className="block text-sm text-brand-deep underline">Read {challenge.name} brief</a>)}
+                <h3 className="text-sm font-semibold text-ink">
                   Weighted Scorecard
                 </h3>
 
@@ -677,27 +677,27 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                   value={judgeName}
                   onChange={(e) => setJudgeName(e.target.value)}
                   placeholder="Judge Name *"
-                  className="w-full rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
                 />
 
                 <div className="space-y-2.5">
                   {scoreGroups.map((group) => (
                     <div key={group.id} className="space-y-2.5">
                       {group.label && (
-                        <h4 className="pt-2 text-[11px] font-bold uppercase tracking-wider text-[#ff5400]">
+                        <h4 className="pt-2 text-sm font-semibold text-brand">
                           {group.label} challenge
                         </h4>
                       )}
                       {group.criteria.map((c) => (
                         <div
                           key={c.id}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#e5e5e5] bg-white px-3 py-2.5"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-white px-3 py-2.5"
                         >
                           <div>
-                            <div className="text-xs font-semibold text-[#0a0a0a]">
+                            <div className="text-xs font-semibold text-ink">
                               {c.name}
                             </div>
-                            <div className="font-mono text-[11px] tabular-nums text-[#525252]">
+                            <div className="font-mono text-[11px] tabular-nums text-muted">
                               {c.weight}% weight - {c.description}
                             </div>
                           </div>
@@ -728,17 +728,17 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Notes for team..."
-                  className="w-full rounded-md border border-[#e5e5e5] bg-white p-3 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white p-3 text-sm text-ink focus:border-brand focus:outline-none"
                 />
 
                 {feedback && (
-                  <div className="rounded-md bg-[#ffaa00] px-3 py-2 text-xs font-semibold text-[#0a0a0a]">
+                  <div className="rounded-md bg-warm px-3 py-2 text-xs font-semibold text-ink">
                     {feedback}
                   </div>
                 )}
 
                 {!canScoreActiveProject && (
-                  <p className="text-xs text-[#525252]">
+                  <p className="text-xs text-muted">
                     {activeSub.humanScores.some((score) => score.organizerJudgeId === viewerId && viewerId)
                       ? "You have already scored this project."
                       : "You have no open judging assignment for this project."}
@@ -747,7 +747,7 @@ function JudgingCockpit({ projectId, eventQuery }: { projectId: string; eventQue
                 <button
                   type="submit"
                   disabled={submitting || !canScoreActiveProject}
-                  className="w-full rounded-md bg-[#ff5400] py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff4800] disabled:opacity-50"
+                  className="w-full rounded-md bg-brand py-2.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
                 >
                   {submitting
                     ? "Submitting..."

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { JudgrLogo } from "@/components/Logo";
 import type { SessionUser } from "@/lib/types";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Hub" },
+  { href: "/explore", label: "Explore" },
   { href: "/gallery", label: "Gallery" },
   { href: "/submit", label: "Submit" },
   { href: "/candidate", label: "My Projects" },
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const eventId = useSearchParams().get("event");
   const scopedHref = (href: string) => eventId && href === "/candidate"
     ? `${href}?${new URLSearchParams({ event: eventId })}`
@@ -40,11 +41,13 @@ export function Navbar() {
 
   async function handleSignOut() {
     await fetch("/api/auth", { method: "DELETE" });
-    window.location.assign("/");
+    setUser(null);
+    router.push("/");
+    router.refresh();
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e5e5e5] bg-white">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
@@ -58,15 +61,15 @@ export function Navbar() {
         <nav className="hidden items-center gap-1 md:flex">
           {navItems.map(({ href, label }) => {
             const active =
-              href === "/" ? pathname === "/" : pathname.startsWith(href);
+              pathname.startsWith(href);
             return (
               <Link
                 key={href}
                 href={scopedHref(href)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                   active
-                    ? "bg-[#ff5400] text-white"
-                    : "text-[#525252] hover:bg-[#fafafa] hover:text-[#0a0a0a]"
+                    ? "bg-ink text-paper"
+                    : "text-muted hover:bg-subtle hover:text-ink"
                 }`}
               >
                 {label}
@@ -78,27 +81,30 @@ export function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <>
-              <span className="rounded-md border border-[#e5e5e5] bg-[#fafafa] px-2.5 py-1 text-xs font-medium text-[#0a0a0a]">
+              <span className="rounded-md border border-line bg-subtle px-2.5 py-1 text-xs font-medium text-ink">
                 {user.name}{" "}
-                <span className="font-mono text-[11px] uppercase text-[#ff5400]">
-                  ({user.role})
-                </span>
+                <span className="text-muted">· {user.role}</span>
               </span>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="rounded-md border border-[#e5e5e5] px-2.5 py-1 text-xs font-medium text-[#525252] hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
+                className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted hover:border-ink hover:text-ink"
               >
                 Sign out
               </button>
             </>
           ) : (
-            <Link
-              href="/login"
-              className="rounded-md bg-[#ff5400] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#ff4800]"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link href="/login" className="rounded-md px-3 py-1.5 text-sm font-medium text-muted hover:text-ink">
+                Sign in
+              </Link>
+              <Link
+                href="/login?organizer=1"
+                className="rounded-md bg-ink px-3.5 py-1.5 text-sm font-semibold text-paper transition hover:bg-brand"
+              >
+                Get started
+              </Link>
+            </>
           )}
         </div>
 
@@ -107,7 +113,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle navigation"
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#e5e5e5] text-[#0a0a0a] md:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink md:hidden"
         >
           {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -115,11 +121,11 @@ export function Navbar() {
 
       {/* Mobile Dropdown */}
       {open && (
-        <nav className="border-t border-[#e5e5e5] bg-white px-4 py-3 md:hidden">
+        <nav className="border-t border-line bg-white px-4 py-3 md:hidden">
           <div className="grid grid-cols-2 gap-1.5">
             {navItems.map(({ href, label }) => {
               const active =
-                href === "/" ? pathname === "/" : pathname.startsWith(href);
+                pathname.startsWith(href);
               return (
                 <Link
                   key={href}
@@ -127,8 +133,8 @@ export function Navbar() {
                   onClick={() => setOpen(false)}
                   className={`rounded-md px-3 py-2 text-xs font-medium ${
                     active
-                      ? "bg-[#ff5400] text-white"
-                      : "bg-[#fafafa] text-[#0a0a0a]"
+                      ? "bg-ink text-paper"
+                      : "bg-subtle text-ink"
                   }`}
                 >
                   {label}
@@ -136,10 +142,10 @@ export function Navbar() {
               );
             })}
           </div>
-          <div className="mt-3 border-t border-[#e5e5e5] pt-3">
+          <div className="mt-3 border-t border-line pt-3">
             {user ? (
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#0a0a0a]">
+                <span className="font-medium text-ink">
                   {user.name} ({user.role})
                 </span>
                 <button
@@ -148,7 +154,7 @@ export function Navbar() {
                     handleSignOut();
                     setOpen(false);
                   }}
-                  className="rounded-md border border-[#e5e5e5] px-3 py-1 text-xs font-medium text-[#525252]"
+                  className="rounded-md border border-line px-3 py-1 text-xs font-medium text-muted"
                 >
                   Sign out
                 </button>
@@ -157,7 +163,7 @@ export function Navbar() {
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="block w-full rounded-md bg-[#ff5400] px-3 py-2 text-center text-xs font-semibold text-white"
+                className="block w-full rounded-md bg-brand px-3 py-2 text-center text-xs font-semibold text-white"
               >
                 Sign in / Create Account
               </Link>

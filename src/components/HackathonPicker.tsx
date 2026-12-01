@@ -20,10 +20,10 @@ export function HackathonPicker({ events, selected, path }: {
   const router = useRouter();
   if (!events.length) return null;
   return (
-    <label className="flex items-center gap-2 text-xs font-medium text-[#525252]">
+    <label className="flex items-center gap-2 text-xs font-medium text-muted">
       Hackathon
       <select value={selected ?? ""} onChange={(event) => router.push(eventHref(path, event.target.value))}
-        className="rounded-md border border-[#e5e5e5] bg-white px-3 py-2 text-xs text-[#0a0a0a]">
+        className="rounded-md border border-line bg-white px-3 py-2 text-xs text-ink">
         {!events.some((event) => event.id === selected) && <option value="" disabled>Select a hackathon</option>}
         {events.map((event) => <option key={event.id} value={event.id}>{event.title}</option>)}
       </select>
