@@ -1,19 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 interface RoleGateProps {
   requiredRole: "judge";
-  onAuthenticated: () => void;
+  onAuthenticated: (eventId?: string) => void;
 }
 
 export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const eventId = useSearchParams().get("event") ?? undefined;
 
-  const demoHint = "judge-demo";
+  const demoHint = process.env.NODE_ENV === "production" ? null : "judge-demo";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -23,14 +25,14 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: requiredRole, passcode }),
+        body: JSON.stringify({ role: requiredRole, passcode, eventId }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Authentication failed");
         return;
       }
-      onAuthenticated();
+      onAuthenticated(data.eventId);
     } catch {
       setError("Network error while authenticating");
     } finally {
@@ -44,7 +46,7 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
         {requiredRole} Access
       </h2>
       <p className="mt-1 text-xs text-[#525252]">
-        Enter your {requiredRole} passcode or{" "}
+        Enter the judge access code from your organizer or{" "}
         <Link href="/login" className="font-medium text-[#ff5400] underline">
           sign in with an account
         </Link>
@@ -54,22 +56,26 @@ export function RoleGate({ requiredRole, onAuthenticated }: RoleGateProps) {
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
           <label className="mb-1.5 block text-xs font-medium text-[#0a0a0a]">
-            Passcode
+            Access code
           </label>
           <input
-            type="password"
+            type="text"
+            autoComplete="off"
+            autoCapitalize="characters"
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
-            placeholder={`Enter ${requiredRole} passcode`}
+            placeholder="XXXX-XXXX-XXXX"
             className="w-full rounded-md border border-[#e5e5e5] bg-white px-3.5 py-2 text-sm text-[#0a0a0a] focus:border-[#ff5400] focus:outline-none"
             required
           />
-          <p className="mt-1.5 text-xs text-[#525252]">
-            Demo passcode:{" "}
-            <code className="rounded-md bg-[#fafafa] px-1.5 py-0.5 font-mono text-[#0a0a0a]">
-              {demoHint}
-            </code>
-          </p>
+          {demoHint && (
+            <p className="mt-1.5 text-xs text-[#525252]">
+              Dev passcode:{" "}
+              <code className="rounded-md bg-[#fafafa] px-1.5 py-0.5 font-mono text-[#0a0a0a]">
+                {demoHint}
+              </code>
+            </p>
+          )}
         </div>
 
         {error && (

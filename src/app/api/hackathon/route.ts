@@ -4,7 +4,7 @@ import { needsPanelDecision, needsHumanPanel, getPrefilterCut } from "@/lib/chal
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { canOrganizeEvent, getRequestHackathon, getSessionUser } from "@/lib/security";
+import { canOrganizeEvent, generateJudgeCode, getRequestHackathon, getSessionUser, judgeCanAccess } from "@/lib/security";
 import { HACKATHON_TEMPLATE } from "@/lib/seed";
 import {
   createHackathon,
@@ -80,6 +80,7 @@ async function getHackathons(request: Request) {
           invites: undefined,
           organizerEmails: undefined,
           organizerIds: undefined,
+          judgeCode: undefined,
         }
       : hackathon;
 
@@ -90,8 +91,10 @@ async function getHackathons(request: Request) {
       if (submission.ownerId === user.id) joined.add(submission.hackathonId);
     }
   }
+  const scopedJudge = !publicScope && user?.role === "judge" && !!user.eventId;
   const visibleList = all.hackathons.filter(
-    (h) => publicScope || !isOrganizer || h.organizerIds?.includes(user.id)
+    (h) => scopedJudge ? judgeCanAccess(user, h)
+      : publicScope || !isOrganizer || h.organizerIds?.includes(user.id)
   );
 
   return NextResponse.json({
@@ -215,6 +218,7 @@ export async function POST(request: Request) {
     organizerEmails: user.email ? [user.email.toLowerCase()] : [],
     organizerIds: [user.id],
     invites: [],
+    judgeCode: generateJudgeCode(),
     updatedAt: new Date().toISOString(),
   });
 

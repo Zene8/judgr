@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { getHackathonById, getHackathonConfig, listHackathons } from "./store";
 import type {
+  HackathonConfig,
   PublicSubmission,
   SessionUser,
   Submission,
@@ -22,9 +23,40 @@ export function getOrganizerPasscode(): string {
   return process.env.ORGANIZER_PASSCODE || "organizer-demo";
 }
 
+/**
+ * Global judge passcode. Development only: in production every judge uses the
+ * access code of a single event, so one leaked code cannot open other events.
+ */
 export function getJudgePasscode(): string {
-  if (process.env.NODE_ENV === "production" && !process.env.JUDGE_PASSCODE) return "";
+  if (process.env.NODE_ENV === "production") return "";
   return process.env.JUDGE_PASSCODE || "judge-demo";
+}
+
+export function generateJudgeCode(): string {
+  // 12 chars from an unambiguous alphabet (~60 bits).
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.randomBytes(12);
+  const raw = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
+}
+
+export function normalizeJudgeCode(code: string): string {
+  return code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function judgeCodeKey(code: string): string {
+  return crypto.createHash("sha256").update(normalizeJudgeCode(code)).digest("hex").slice(0, 16);
+}
+
+/** True when this user may judge the given event. */
+export function judgeCanAccess(
+  user: SessionUser | null,
+  event: Pick<HackathonConfig, "id" | "judgeCode"> | null | undefined
+): boolean {
+  if (user?.role !== "judge" || !event) return false;
+  if (!user.eventId) return process.env.NODE_ENV !== "production";
+  return user.eventId === event.id && !!event.judgeCode && !!user.judgeKey &&
+    timingSafeEqualStr(user.judgeKey, judgeCodeKey(event.judgeCode));
 }
 
 export function timingSafeEqualStr(a: string, b: string): boolean {
@@ -85,6 +117,7 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
       name: parsed.name,
       email: parsed.email,
       role: parsed.role,
+      ...(parsed.eventId ? { eventId: parsed.eventId, judgeKey: parsed.judgeKey } : {}),
     };
   } catch {
     return null;
@@ -151,7 +184,10 @@ export function toPublicSubmission(
 
 export async function canManageSubmission(sub: Submission): Promise<boolean> {
   const user = await getSessionUser();
-  return !!user && (user.role === "judge" || sub.ownerId === user.id || await canOrganizeEvent(sub.hackathonId));
+  if (!user) return false;
+  if (sub.ownerId === user.id) return true;
+  if (user.role === "judge") return judgeCanAccess(user, await getHackathonById(sub.hackathonId));
+  return canOrganizeEvent(sub.hackathonId);
 }
 
 export async function canRunSubmissionInterview(sub: Submission): Promise<boolean> {
@@ -172,6 +208,9 @@ export async function getRequestHackathon(scope?: "public") {
     const { hackathons } = await listHackathons();
     const owned = hackathons.filter((event) => event.organizerIds?.includes(user.id));
     return owned.find((event) => event.id === cookie) ?? owned[0] ?? null;
+  }
+  if (user?.role === "judge" && user.eventId && scope !== "public") {
+    return getHackathonById(user.eventId);
   }
   return (cookie ? await getHackathonById(cookie) : null) ?? await getHackathonConfig();
 }

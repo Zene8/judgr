@@ -48,3 +48,6 @@ next-env.d.ts
 projects-*.csv
 Digital_Safety_Hackathon_Challenge_Brief.pdf
 *.pptx
+
+# Local archives
+*.zip
